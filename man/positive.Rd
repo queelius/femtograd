@@ -36,7 +36,7 @@ For optimization, work with the unconstrained parameter and transform:
 # Parameter that must be positive
 log_sigma <- val(-1)
 sigma <- positive(log_sigma)  # exp(-1) ≈ 0.368
-data(sigma)
+get_data(sigma)
 
 # Works in optimization
 fit(

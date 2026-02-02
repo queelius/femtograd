@@ -18,7 +18,7 @@ A value object representing the log-likelihood
 }
 \description{
 Computes the log-likelihood for binomial observations.
-L(p|x,n) = Σ\link{xᵢ*log(p) + (nᵢ-xᵢ)*log(1-p) + log(C(nᵢ,xᵢ))}
+\code{L(p|x,n) = sum(x*log(p) + (n-x)*log(1-p) + log(C(n,x)))}
 }
 \examples{
 \dontrun{

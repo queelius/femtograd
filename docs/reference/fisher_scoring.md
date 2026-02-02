@@ -41,10 +41,11 @@ Same structure as newton_raphson
 For regular exponential families, Fisher scoring is equivalent to
 Newton-Raphson since observed = expected information.
 
-Fisher scoring: θ_n+1 = θ_n + I(θ_n)⁻¹ S(θ_n) where I = -EH (Fisher
-information) and S = gradient (score).
+Fisher scoring:
+`theta_{n+1} = theta_n + solve(I(theta_n)) %*% S(theta_n)` where
+`I = -E(H)` (Fisher information) and S = gradient (score).
 
 This implementation uses the observed Hessian as an approximation to the
 expected Hessian, making it identical to Newton-Raphson. For a true
-Fisher scoring implementation, one would need to compute EH analytically
-or via Monte Carlo.
+Fisher scoring implementation, one would need to compute `E(H)`
+analytically or via Monte Carlo.

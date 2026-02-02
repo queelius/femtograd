@@ -51,7 +51,7 @@ hessian <- function(loss_fn, params, value_creator = val)
   H <- matrix(0, nrow = n, ncol = n)
 
   # Extract current parameter values (as scalars using drop=TRUE)
-  param_values <- sapply(params, function(p) data(p, drop = TRUE))
+  param_values <- sapply(params, function(p) get_data(p, drop = TRUE))
 
   for (i in seq_len(n)) {
     # Create fresh value objects with dual structure
@@ -105,7 +105,7 @@ hessian <- function(loss_fn, params, value_creator = val)
 gradient <- function(loss_fn, params)
 {
   # Create fresh value objects (extract scalar values with drop=TRUE)
-  param_values <- sapply(params, function(p) data(p, drop = TRUE))
+  param_values <- sapply(params, function(p) get_data(p, drop = TRUE))
   fresh_params <- lapply(param_values, val)
 
   # Compute loss and backward
@@ -142,7 +142,7 @@ fisher_information <- function(loglik_fn, params)
 #' Compute standard errors from Hessian
 #'
 #' Extracts standard errors from the Hessian of a log-likelihood.
-#' SE(θ̂ᵢ) = sqrt([I(θ̂)⁻¹]ᵢᵢ) = sqrt([-H⁻¹]ᵢᵢ)
+#' `SE(theta_i) = sqrt(diag(solve(I(theta))))` where `I = -H`.
 #'
 #' @param hess The Hessian matrix (from \code{hessian()})
 #' @param is_loglik If TRUE, treats hess as Hessian of log-likelihood

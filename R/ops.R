@@ -232,6 +232,7 @@ mean.value <- function(x, ...)
 #' Element-wise natural logarithm.
 #'
 #' @param x A value object
+#' @param ... Additional arguments (ignored).
 #'
 #' @return A new value object representing log(x)
 #' @export

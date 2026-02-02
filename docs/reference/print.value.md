@@ -6,12 +6,12 @@ Print value object and its computational graph
 
 ``` r
 # S3 method for class 'value'
-print(v, depth = Inf, indent = "  ", ...)
+print(x, depth = Inf, indent = "  ", ...)
 ```
 
 ## Arguments
 
-- v:
+- x:
 
   A value object
 
@@ -23,3 +23,7 @@ print(v, depth = Inf, indent = "  ", ...)
 
   A character string specifying the indentation for each level in the
   computational graph (default: " ")
+
+- ...:
+
+  Additional arguments (ignored).

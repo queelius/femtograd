@@ -31,7 +31,7 @@ test_that("logsumexp works with value objects", {
   result <- logsumexp(x)
 
   expected <- log(sum(exp(c(1, 2, 3))))
-  expect_equal(data(result), expected, tolerance = 1e-10)
+  expect_equal(get_data(result), expected, tolerance = 1e-10)
 
   # Check gradients
   backward(result)
@@ -72,7 +72,7 @@ test_that("softmax works with value objects", {
   x <- val(c(1, 2, 3))
   result <- softmax(x)
 
-  expect_equal(sum(data(result)), 1, tolerance = 1e-10)
+  expect_equal(sum(get_data(result)), 1, tolerance = 1e-10)
 })
 
 test_that("log_safe handles zeros", {
@@ -88,7 +88,7 @@ test_that("log_safe works with value objects", {
   x <- val(c(0.001, 1, 2))
   result <- log_safe(x)
 
-  expect_true(all(is.finite(data(result))))
+  expect_true(all(is.finite(get_data(result))))
 
   backward(result)
   expect_true(all(is.finite(grad(x))))
@@ -107,7 +107,7 @@ test_that("div_safe works with value objects", {
   y <- val(0.0001)
   result <- div_safe(x, y)
 
-  expect_true(is.finite(data(result)))
+  expect_true(is.finite(get_data(result)))
 
   backward(result)
   expect_true(is.finite(grad(x)))
@@ -140,7 +140,7 @@ test_that("sigmoid_stable works with value objects", {
   x <- val(0)
   result <- sigmoid_stable(x)
 
-  expect_equal(data(result), 0.5)
+  expect_equal(get_data(result), 0.5)
 
   backward(result)
   expect_equal(grad(x), 0.25)  # sigmoid'(0) = 0.5 * 0.5
@@ -157,7 +157,7 @@ test_that("exp_safe works with value objects", {
   x <- val(2)
   result <- exp_safe(x)
 
-  expect_equal(data(result), exp(2))
+  expect_equal(get_data(result), exp(2))
 
   backward(result)
   expect_equal(grad(x), exp(2))
@@ -181,7 +181,7 @@ test_that("log_sigmoid works with value objects", {
   result <- log_sigmoid(x)
 
   # log(sigmoid(0)) = log(0.5)
-  expect_equal(data(result), log(0.5), tolerance = 1e-10)
+  expect_equal(get_data(result), log(0.5), tolerance = 1e-10)
 
   backward(result)
   # d/dx log(sigmoid(x)) = 1 - sigmoid(x) = 0.5 at x=0

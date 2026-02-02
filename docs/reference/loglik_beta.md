@@ -1,8 +1,7 @@
 # Beta distribution log-likelihood
 
-Computes the log-likelihood for i.i.d. beta observations. L(α,β\|x) =
-n\*log(Γ(α+β)) - log(Γ(α)) - log(Γ(β)) + (α-1)\*Σlog(xᵢ) +
-(β-1)\*Σlog(1-xᵢ)
+Computes the log-likelihood for i.i.d. beta observations.
+`L(a,b|x) = n*(lgamma(a+b) - lgamma(a) - lgamma(b)) + (a-1)*sum(log(x)) + (b-1)*sum(log(1-x))`
 
 ## Usage
 

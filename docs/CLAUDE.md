@@ -13,80 +13,51 @@ on **pedagogy and modern statistics** rather than large-scale ML.
 Key capabilities: - First-order gradients via reverse-mode AD
 (backpropagation) - Second-order derivatives (Hessians) via
 forward-over-reverse AD - Built-in log-likelihood functions for
-exponential family distributions - MLE optimization with Newton-Raphson
-and gradient ascent - Statistical inference utilities (standard errors,
-confidence intervals)
-
-## Core Architecture
-
-### Computational Graph System (R/value.R, R/ops.R)
-
-The package uses a directed acyclic graph (DAG) to represent
-mathematical expressions:
-
-- **value**: R6 class representing nodes. Each node stores:
-  - `data`: Numeric matrix (all values are matrices internally)
-  - `grad`: Gradient matrix (same dimensions as data)
-  - `backward_fn`: Function defining local gradient computation
-  - `prev`: List of parent nodes
-- **Operations**: S3 methods for differentiable operations (+, -, \*, /,
-  ^, log, exp, sqrt, sin, cos, lgamma, digamma, sigmoid, etc.)
-
-### Forward-Mode AD for Hessians (R/dual.R, R/hessian.R)
-
-Second derivatives are computed via forward-over-reverse mode:
-
-- **dual**: Class for forward-mode AD. Stores (primal, tangent) pairs.
-- **hessian()**: Computes full Hessian matrix by:
-  1.  Creating dual numbers with value-object primals and tangents
-  2.  Running forward pass (builds both primal and tangent graphs)
-  3.  The tangent expression represents df/dθᵢ
-  4.  Running backward on tangent gives d²f/dθⱼdθᵢ
-
-### Statistical Functions (R/distributions.R, R/optimize.R, R/fit.R)
-
-- **Log-likelihoods**: `loglik_normal`, `loglik_exponential`,
-  `loglik_poisson`, `loglik_binomial`, `loglik_gamma`, `loglik_beta`
-- **Optimization**: `gradient_ascent`, `gradient_descent`,
-  `newton_raphson`, `bfgs`, `lbfgs`
-- **Model fitting**:
-  [`fit()`](https://queelius.github.io/femtograd/reference/fit.md)
-  returns `femtofit` object with standard R generics
-- **Inference**: [`coef()`](https://rdrr.io/r/stats/coef.html),
-  [`vcov()`](https://rdrr.io/r/stats/vcov.html),
-  [`confint()`](https://rdrr.io/r/stats/confint.html),
-  [`logLik()`](https://rdrr.io/r/stats/logLik.html),
-  [`AIC()`](https://rdrr.io/r/stats/AIC.html),
-  [`BIC()`](https://rdrr.io/r/stats/AIC.html),
-  [`summary()`](https://rdrr.io/r/base/summary.html)
+exponential family distributions - MLE optimization with Newton-Raphson,
+BFGS, L-BFGS - Statistical inference: standard errors, confidence
+intervals, hypothesis tests - Bootstrap inference and profile likelihood
 
 ## Development Commands
 
-### Build and Documentation
-
 ``` r
-devtools::document()  # Generate roxygen2 docs
-devtools::build()
-devtools::install()
+devtools::document()          # Generate roxygen2 docs
+devtools::test()              # Run all tests
+devtools::test(filter="ops")  # Run single test file
+covr::package_coverage()      # Check test coverage
+pkgdown::build_site()         # Build documentation site
 ```
 
-### Testing
+## Core Architecture
 
-``` r
-devtools::test()
-covr::package_coverage()
-```
+### Computational Graph (R/value.R, R/ops.R)
 
-Test files: - `test-ops.R`: Arithmetic, transcendentals, activation
-functions - `test-numerical-gradients.R`: Gradient validation via finite
-differences - `test-math-ops.R`: lgamma, digamma, sin, cos, etc. -
-`test-dual.R`: Forward-mode AD and dual number operations -
-`test-hessian.R`: Hessian computation - `test-distributions.R`:
-Log-likelihood functions - `test-optimize.R`: Optimization and MLE
-routines - `test-fit.R`: fit() function and femtofit class with R
-generics - `test-analytical.R`: Known gradients/Hessians (power rule,
-chain rule, etc.) - `test-stability.R`: Numerical stability utilities
-(logsumexp, softmax, etc.)
+The package uses a DAG to represent mathematical expressions:
+
+- **value**: R6 class representing nodes. Stores `data` (matrix), `grad`
+  (matrix), `backward_fn`, `prev` (parents)
+- **Operations**: S3 methods for differentiable ops (+, -, \*, /, ^,
+  log, exp, sqrt, sin, cos, lgamma, digamma, sigmoid, etc.)
+
+### Forward-Mode AD for Hessians (R/dual.R, R/hessian.R)
+
+Second derivatives via forward-over-reverse mode: - **dual**: Stores
+(primal, tangent) pairs for forward-mode AD - **hessian()**: Creates
+dual numbers with value primals, runs forward pass to build tangent
+graph, runs backward on tangent for d²f/dθⱼdθᵢ
+
+### Statistical Infrastructure
+
+| File                | Purpose                                                                                                                                                                                                                                                                                                                                                |
+|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `R/distributions.R` | Log-likelihoods: normal, exponential, Poisson, binomial, gamma, beta, negbinom, Weibull, Pareto                                                                                                                                                                                                                                                        |
+| `R/optimize.R`      | Optimizers: gradient_ascent/descent, newton_raphson, bfgs, lbfgs, find_mle                                                                                                                                                                                                                                                                             |
+| `R/fit.R`           | [`fit()`](https://queelius.github.io/femtograd/reference/fit.md) returns femtofit with R generics (coef, vcov, confint, logLik, AIC, BIC, summary)                                                                                                                                                                                                     |
+| `R/hypothesis.R`    | [`lrt()`](https://queelius.github.io/femtograd/reference/lrt.md) for LR tests, [`wald_test()`](https://queelius.github.io/femtograd/reference/wald_test.md) for Wald tests (hypothesize-compatible)                                                                                                                                                    |
+| `R/profile.R`       | [`profile_loglik()`](https://queelius.github.io/femtograd/reference/profile_loglik.md), [`confint_profile()`](https://queelius.github.io/femtograd/reference/confint_profile.md) for profile-based CIs                                                                                                                                                 |
+| `R/bootstrap.R`     | [`bootstrap_fit()`](https://queelius.github.io/femtograd/reference/bootstrap_fit.md) with percentile/basic/normal CIs                                                                                                                                                                                                                                  |
+| `R/diagnostics.R`   | [`check_hessian()`](https://queelius.github.io/femtograd/reference/check_hessian.md), [`check_convergence()`](https://queelius.github.io/femtograd/reference/check_convergence.md), [`diagnostics()`](https://queelius.github.io/femtograd/reference/diagnostics.md), [`se_reliable()`](https://queelius.github.io/femtograd/reference/se_reliable.md) |
+| `R/transforms.R`    | [`positive()`](https://queelius.github.io/femtograd/reference/positive.md), [`probability()`](https://queelius.github.io/femtograd/reference/probability.md), [`bounded()`](https://queelius.github.io/femtograd/reference/bounded.md) and inverse transforms                                                                                          |
+| `R/stability.R`     | logsumexp, softmax, log_sigmoid, sigmoid_stable, safe log/div/exp                                                                                                                                                                                                                                                                                      |
 
 ## Key Design Principles
 
@@ -94,31 +65,26 @@ chain rule, etc.) - `test-stability.R`: Numerical stability utilities
     speed
 2.  **Statistics focus**: Designed for MLE, Hessians, and inference
     rather than deep learning
-3.  **Base R generics**: Uses standard R generics (`coef`, `vcov`,
-    `confint`, `logLik`) for interoperability
+3.  **Base R generics**: Uses standard R generics for interoperability
 4.  **Matrix representation**: All values are matrices internally (see
     DESIGN.md)
-5.  **Graph Construction**: Operations automatically build computational
-    graphs
-6.  **Lazy Gradient Computation**: Gradients only computed on
+5.  **Lazy gradient computation**: Gradients only computed on
     [`backward()`](https://queelius.github.io/femtograd/reference/backward.md)
     call
-7.  **Gradient Accumulation**: Parent node gradients accumulate from
+6.  **Gradient accumulation**: Parent node gradients accumulate from
     multiple children
 
 ## Important Implementation Details
 
 ### Matrix Representation
 
-All data is stored as matrices (see DESIGN.md for rationale): - Scalars
-are 1×1 matrices - Vectors are n×1 column matrices - Matrices are m×n
-matrices
+All data is stored as matrices (see DESIGN.md for rationale):
 
 ``` r
 val(5)           # 1×1 matrix internally
 val(c(1,2,3))    # 3×1 column matrix internally
-data(x)          # Returns scalar for 1×1 (drop=TRUE default)
-data(x, drop=FALSE)  # Always returns matrix
+get_data(x)          # Returns scalar for 1×1 (drop=TRUE default)
+get_data(x, drop=FALSE)  # Always returns matrix
 ```
 
 ### Broadcasting
@@ -136,13 +102,13 @@ grad(x)  # 3×1: c(2,2,2)
 
 ### Operator Dispatch
 
-R dispatches S3 methods based on the **first** argument. However,
-femtograd now handles both orderings:
+R dispatches S3 methods based on the first argument. femtograd handles
+both orderings:
 
 ``` r
 x <- val(5)
 x * 2     # Works: dispatches to *.value
-2 * x     # Also works: scalar is converted to value internally
+2 * x     # Also works: scalar converted to value internally
 ```
 
 ### Gradient Update Pattern
@@ -152,26 +118,12 @@ x * 2     # Works: dispatches to *.value
 rate <- rate + lr * grad(rate)
 
 # CORRECT: Update data in place
-data(rate) <- data(rate) + lr * grad(rate)
-```
-
-### Hessian Computation
-
-``` r
-loss_fn <- function(p) {
-  mu <- p[[1]]
-  sigma <- p[[2]]
-  loglik_normal(mu, sigma, data)
-}
-params <- list(val(0), val(1))
-H <- hessian(loss_fn, params)
-se <- std_errors(H, is_loglik = TRUE)
+get_data(rate) <- get_data(rate) + lr * grad(rate)
 ```
 
 ### Finding MLE with Standard Errors (Recommended)
 
 ``` r
-# Define log-likelihood with named parameters
 # Use log-parameterization for constrained parameters (e.g., sigma > 0)
 result <- fit(
   function(mu, log_sigma) {
@@ -181,40 +133,76 @@ result <- fit(
   params = c(mu = 0, log_sigma = 0)
 )
 
-# Standard R generics
 coef(result)      # Named parameter estimates
 vcov(result)      # Variance-covariance matrix
 confint(result)   # 95% confidence intervals
 se(result)        # Standard errors
 logLik(result)    # Log-likelihood (works with AIC/BIC)
-AIC(result)       # Akaike information criterion
 summary(result)   # Full summary with z-values and p-values
 ```
 
-### Alternative: Low-level find_mle()
+### Hypothesis Testing
 
 ``` r
-result <- find_mle(loglik_fn, initial_params)
-result$estimate  # MLE values
-result$se        # Standard errors
-result$vcov      # Variance-covariance matrix
+# Likelihood ratio test
+lrt(null_model, alt_model, df = 1)
+
+# Wald test on fitted model
+wald_test(fitted_model, parm = "mu", null_value = 0)
+
+# Access results
+pval(test_result)
+test_stat(test_result)
+is_significant_at(test_result, alpha = 0.05)
+```
+
+### Bootstrap Inference
+
+``` r
+# loglik_maker pattern: function that takes data, returns loglik function
+boot_result <- bootstrap_fit(
+  loglik_maker = function(d) function(rate) loglik_exponential(rate, d),
+  data = x,
+  params = c(rate = 1),
+  n_boot = 500
+)
+confint(boot_result, type = "percentile")
 ```
 
 ### Parameter Constraints
 
-For constrained parameters, use transformations:
+Use built-in transforms for constrained parameters:
 
 ``` r
-# sigma > 0: use log_sigma, then exp(log_sigma) in likelihood
-# 0 < p < 1: use logit_p, then sigmoid(logit_p) in likelihood
+# sigma > 0: use positive() or exp()
+# 0 < p < 1: use probability() or sigmoid()
+# a < x < b: use bounded(x, a, b)
 
 result <- fit(
   function(mu, log_sigma) {
-    sigma <- exp(log_sigma)  # Ensures sigma > 0
+    sigma <- positive(log_sigma)  # or exp(log_sigma)
     loglik_normal(mu, sigma, data)
   },
   params = c(mu = 0, log_sigma = 0)
 )
-
-# To get sigma estimate: exp(coef(result)["log_sigma"])
 ```
+
+## Test Files
+
+- `test-ops.R`: Arithmetic, transcendentals, activation functions
+- `test-numerical-gradients.R`: Gradient validation via finite
+  differences
+- `test-math-ops.R`: lgamma, digamma, sin, cos, etc.
+- `test-dual.R`: Forward-mode AD and dual number operations
+- `test-hessian.R`: Hessian computation
+- `test-distributions.R`: Log-likelihood functions
+- `test-optimize.R`: Optimization and MLE routines
+- `test-fit.R`: fit() function and femtofit class
+- `test-hypothesis.R`: LR tests, Wald tests
+- `test-profile.R`: Profile likelihood
+- `test-bootstrap.R`: Bootstrap inference
+- `test-diagnostics.R`: Model diagnostics
+- `test-transforms.R`: Parameter transforms
+- `test-stability.R`: Numerical stability utilities
+- `test-analytical.R`: Known gradients/Hessians (power rule, chain rule,
+  etc.)

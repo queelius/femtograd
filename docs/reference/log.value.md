@@ -15,6 +15,10 @@ log(x, ...)
 
   A value object
 
+- ...:
+
+  Additional arguments (ignored).
+
 ## Value
 
 A new value object representing log(x)

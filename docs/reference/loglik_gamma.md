@@ -29,5 +29,5 @@ A value object representing the log-likelihood
 
 ## Details
 
-The gamma distribution is parameterized with shape α and rate β, where
-EX = α/β and VarX = α/β².
+The gamma distribution is parameterized with shape alpha and rate beta,
+where `E(X) = alpha/beta` and `Var(X) = alpha/beta^2`.

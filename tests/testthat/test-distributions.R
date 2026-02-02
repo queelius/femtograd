@@ -5,7 +5,7 @@ test_that("loglik_exponential computes correct value", {
   ll <- loglik_exponential(rate, x)
   # n*log(rate) - rate*sum(x) = 3*log(2) - 2*6 = 3*log(2) - 12
   expected <- 3 * log(2) - 12
-  expect_equal(data(ll), expected)
+  expect_equal(get_data(ll), expected)
 })
 
 test_that("loglik_exponential gradient is score function", {
@@ -31,7 +31,7 @@ test_that("loglik_normal computes correct value", {
   n <- 3
   sum_sq <- sum((x - 1)^2)  # 1 + 0 + 1 = 2
   expected <- -n / 2 * log(2 * pi) - n * log(1) - sum_sq / 2
-  expect_equal(data(ll), expected, tolerance = 1e-10)
+  expect_equal(get_data(ll), expected, tolerance = 1e-10)
 })
 
 test_that("loglik_normal gradient w.r.t. mu is correct", {
@@ -54,7 +54,7 @@ test_that("loglik_poisson computes correct value", {
 
   # sum(x)*log(lambda) - n*lambda - sum(lgamma(x+1))
   expected <- sum(x) * log(2) - 3 * 2 - sum(lgamma(x + 1))
-  expect_equal(data(ll), expected, tolerance = 1e-10)
+  expect_equal(get_data(ll), expected, tolerance = 1e-10)
 })
 
 test_that("loglik_poisson gradient is correct", {
@@ -77,7 +77,7 @@ test_that("loglik_bernoulli computes correct value", {
 
   # 3*log(0.5) + 1*log(0.5) = 4*log(0.5)
   expected <- 4 * log(0.5)
-  expect_equal(data(ll), expected)
+  expect_equal(get_data(ll), expected)
 })
 
 test_that("loglik_binomial gradient is correct", {
@@ -103,7 +103,7 @@ test_that("loglik_gamma computes correct value", {
   # n*shape*log(rate) - n*lgamma(shape) + (shape-1)*sum(log(x)) - rate*sum(x)
   n <- 3
   expected <- n * 2 * log(1) - n * lgamma(2) + (2 - 1) * sum(log(x)) - 1 * sum(x)
-  expect_equal(data(ll), expected, tolerance = 1e-10)
+  expect_equal(get_data(ll), expected, tolerance = 1e-10)
 })
 
 test_that("loglik_beta is defined on (0,1) interval", {
@@ -115,7 +115,7 @@ test_that("loglik_beta is defined on (0,1) interval", {
 
   # Just check it computes without error and is finite
 
-  expect_true(is.finite(data(ll)))
+  expect_true(is.finite(get_data(ll)))
 })
 
 test_that("MLE for exponential is 1/mean(x)", {
@@ -142,7 +142,7 @@ test_that("loglik_binomial with scalar size works", {
   # Manual calculation
   n <- rep(10, 3)
   expected <- sum(x * log(0.4) + (n - x) * log(0.6) + lchoose(n, x))
-  expect_equal(data(ll), expected, tolerance = 1e-10)
+  expect_equal(get_data(ll), expected, tolerance = 1e-10)
 })
 
 test_that("loglik_negbinom computes correct value", {
@@ -154,7 +154,7 @@ test_that("loglik_negbinom computes correct value", {
 
   # Manual: sum(lchoose(x+r-1, x) + r*log(p) + x*log(1-p))
   expected <- sum(lchoose(x + 3 - 1, x) + 3 * log(0.4) + x * log(0.6))
-  expect_equal(data(ll), expected, tolerance = 1e-10)
+  expect_equal(get_data(ll), expected, tolerance = 1e-10)
 })
 
 test_that("loglik_negbinom gradient is correct", {
@@ -171,7 +171,7 @@ test_that("loglik_negbinom gradient is correct", {
   p_minus <- val(0.4 - eps)
   ll_plus <- loglik_negbinom(val(3), p_plus, x)
   ll_minus <- loglik_negbinom(val(3), p_minus, x)
-  numerical_grad <- (data(ll_plus) - data(ll_minus)) / (2 * eps)
+  numerical_grad <- (get_data(ll_plus) - get_data(ll_minus)) / (2 * eps)
 
   expect_equal(grad(p), numerical_grad, tolerance = 1e-4)
 })
@@ -189,7 +189,7 @@ test_that("loglik_logistic computes correct value", {
   eta <- X %*% c(0.5, 1.0)
   p <- 1 / (1 + exp(-eta))
   expected <- sum(y * log(p) + (1 - y) * log(1 - p))
-  expect_equal(data(ll), expected, tolerance = 1e-10)
+  expect_equal(get_data(ll), expected, tolerance = 1e-10)
 })
 
 test_that("loglik_logistic gradient is correct", {
@@ -225,7 +225,7 @@ test_that("loglik_weibull computes correct value for shape=1 (exponential)", {
   # = 0 - n*log(λ) - sum(x)/λ
   # = -3*log(2) - 6/2 = -3*log(2) - 3
   expected <- -3 * log(2) - 3
-  expect_equal(data(ll_weibull), expected, tolerance = 1e-10)
+  expect_equal(get_data(ll_weibull), expected, tolerance = 1e-10)
 })
 
 
@@ -286,7 +286,7 @@ test_that("loglik_pareto computes correct value", {
   n <- 3
   sum_log_x <- log(2) + log(3) + log(4)
   expected <- n * log(2) + n * 2 * log(1) - (2 + 1) * sum_log_x
-  expect_equal(data(ll), expected, tolerance = 1e-10)
+  expect_equal(get_data(ll), expected, tolerance = 1e-10)
 })
 
 

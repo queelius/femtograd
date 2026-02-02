@@ -7,15 +7,15 @@ have a constant, then the partial of the constant is not meaningful.
 
 ``` r
 # Default S3 method
-backward(x, ...)
+backward(e, ...)
 ```
 
 ## Arguments
 
+- e:
+
+  An object for which the backward pass should be performed
+
 - ...:
 
   pass additional arguments
-
-- e:
-
-  A value object for which the backward pass should be performed

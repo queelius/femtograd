@@ -20,8 +20,17 @@ Newton-Raphson when Hessian computation is expensive."></head><body>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/architecture.html">Architecture of an AD Engine</a></li>
+    <li><a class="dropdown-item" href="../articles/computational-graphs.html">How Automatic Differentiation Works</a></li>
+    <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started with femtograd</a></li>
+    <li><a class="dropdown-item" href="../articles/inference.html">Statistical Inference with femtograd</a></li>
+    <li><a class="dropdown-item" href="../articles/survival-analysis.html">Survival Analysis from Scratch</a></li>
+  </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/queelius/femtograd/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -31,7 +40,7 @@ Newton-Raphson when Hessian computation is expensive."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>BFGS quasi-Newton optimizer</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/queelius/femtograd/blob/HEAD/R/optimize.R" class="external-link"><code>R/optimize.R</code></a></small>
       <div class="d-none name"><code>bfgs.Rd</code></div>
     </div>
 
@@ -125,7 +134,7 @@ where s = x_k+1 - x_k, y = g_k+1 - g_k, ρ = 1/(y'*s)</p>
 <span class="r-in"><span>  <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">x</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="va">y</span> <span class="op">-</span> <span class="va">x</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">bfgs</span><span class="op">(</span><span class="va">rosenbrock</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="val.html">val</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="val.html">val</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">params</span>, <span class="va">data</span><span class="op">)</span>  <span class="co"># Should be close to c(1, 1)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">params</span>, <span class="va">get_data</span><span class="op">)</span>  <span class="co"># Should be close to c(1, 1)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

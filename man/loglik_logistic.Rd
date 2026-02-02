@@ -18,8 +18,8 @@ A value object representing the log-likelihood
 }
 \description{
 Computes the log-likelihood for binary logistic regression.
-L(β|X,y) = Σ\link{yᵢ*log(pᵢ) + (1-yᵢ)*log(1-pᵢ)}
-where pᵢ = sigmoid(Xᵢ·β)
+\code{L(beta|X,y) = sum(y*log(p) + (1-y)*log(1-p))}
+where \code{p = sigmoid(X \%*\% beta)}
 }
 \details{
 Uses the numerically stable form:

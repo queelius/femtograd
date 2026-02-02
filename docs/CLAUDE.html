@@ -16,8 +16,17 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/architecture.html">Architecture of an AD Engine</a></li>
+    <li><a class="dropdown-item" href="articles/computational-graphs.html">How Automatic Differentiation Works</a></li>
+    <li><a class="dropdown-item" href="articles/getting-started.html">Getting Started with femtograd</a></li>
+    <li><a class="dropdown-item" href="articles/inference.html">Statistical Inference with femtograd</a></li>
+    <li><a class="dropdown-item" href="articles/survival-analysis.html">Survival Analysis from Scratch</a></li>
+  </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/queelius/femtograd/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -27,7 +36,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>CLAUDE.md</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/queelius/femtograd/blob/HEAD/CLAUDE.md" class="external-link"><code>CLAUDE.md</code></a></small>
     </div>
 
 <div id="claudemd" class="section level1">
@@ -36,71 +45,61 @@
 <div class="section level2">
 <h2 id="project-overview">Project Overview<a class="anchor" aria-label="anchor" href="#project-overview"></a></h2>
 <p><code>femtograd</code> is an R package implementing automatic differentiation (AD) via backpropagation using computational graphs. It’s inspired by Karpathy’s micrograd but implemented in R using R6 classes. The focus is on <strong>pedagogy and modern statistics</strong> rather than large-scale ML.</p>
-<p>Key capabilities: - First-order gradients via reverse-mode AD (backpropagation) - Second-order derivatives (Hessians) via forward-over-reverse AD - Built-in log-likelihood functions for exponential family distributions - MLE optimization with Newton-Raphson and gradient ascent - Statistical inference utilities (standard errors, confidence intervals)</p>
+<p>Key capabilities: - First-order gradients via reverse-mode AD (backpropagation) - Second-order derivatives (Hessians) via forward-over-reverse AD - Built-in log-likelihood functions for exponential family distributions - MLE optimization with Newton-Raphson, BFGS, L-BFGS - Statistical inference: standard errors, confidence intervals, hypothesis tests - Bootstrap inference and profile likelihood</p>
+</div>
+<div class="section level2">
+<h2 id="development-commands">Development Commands<a class="anchor" aria-label="anchor" href="#development-commands"></a></h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/document.html" class="external-link">document</a></span><span class="op">(</span><span class="op">)</span>          <span class="co"># Generate roxygen2 docs</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">test</a></span><span class="op">(</span><span class="op">)</span>              <span class="co"># Run all tests</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">test</a></span><span class="op">(</span>filter<span class="op">=</span><span class="st">"ops"</span><span class="op">)</span>  <span class="co"># Run single test file</span></span>
+<span><span class="fu">covr</span><span class="fu">::</span><span class="fu"><a href="http://covr.r-lib.org/reference/package_coverage.html" class="external-link">package_coverage</a></span><span class="op">(</span><span class="op">)</span>      <span class="co"># Check test coverage</span></span>
+<span><span class="fu">pkgdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">build_site</a></span><span class="op">(</span><span class="op">)</span>         <span class="co"># Build documentation site</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="core-architecture">Core Architecture<a class="anchor" aria-label="anchor" href="#core-architecture"></a></h2>
 <div class="section level3">
-<h3 id="computational-graph-system-rvaluer-ropsr">Computational Graph System (R/value.R, R/ops.R)<a class="anchor" aria-label="anchor" href="#computational-graph-system-rvaluer-ropsr"></a></h3>
-<p>The package uses a directed acyclic graph (DAG) to represent mathematical expressions:</p>
+<h3 id="computational-graph-rvaluer-ropsr">Computational Graph (R/value.R, R/ops.R)<a class="anchor" aria-label="anchor" href="#computational-graph-rvaluer-ropsr"></a></h3>
+<p>The package uses a DAG to represent mathematical expressions:</p>
 <ul><li>
-<strong>value</strong>: R6 class representing nodes. Each node stores:
-<ul><li>
-<code>data</code>: Numeric matrix (all values are matrices internally)</li>
+<strong>value</strong>: R6 class representing nodes. Stores <code>data</code> (matrix), <code>grad</code> (matrix), <code>backward_fn</code>, <code>prev</code> (parents)</li>
 <li>
-<code>grad</code>: Gradient matrix (same dimensions as data)</li>
-<li>
-<code>backward_fn</code>: Function defining local gradient computation</li>
-<li>
-<code>prev</code>: List of parent nodes</li>
-</ul></li>
-<li>
-<strong>Operations</strong>: S3 methods for differentiable operations (+, -, *, /, ^, log, exp, sqrt, sin, cos, lgamma, digamma, sigmoid, etc.)</li>
+<strong>Operations</strong>: S3 methods for differentiable ops (+, -, *, /, ^, log, exp, sqrt, sin, cos, lgamma, digamma, sigmoid, etc.)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="forward-mode-ad-for-hessians-rdualr-rhessianr">Forward-Mode AD for Hessians (R/dual.R, R/hessian.R)<a class="anchor" aria-label="anchor" href="#forward-mode-ad-for-hessians-rdualr-rhessianr"></a></h3>
-<p>Second derivatives are computed via forward-over-reverse mode:</p>
-<ul><li>
-<strong>dual</strong>: Class for forward-mode AD. Stores (primal, tangent) pairs.</li>
-<li>
-<strong>hessian()</strong>: Computes full Hessian matrix by:
-<ol style="list-style-type: decimal"><li>Creating dual numbers with value-object primals and tangents</li>
-<li>Running forward pass (builds both primal and tangent graphs)</li>
-<li>The tangent expression represents df/dθᵢ</li>
-<li>Running backward on tangent gives d²f/dθⱼdθᵢ</li>
-</ol></li>
-</ul></div>
-<div class="section level3">
-<h3 id="statistical-functions-rdistributionsr-roptimizer-rfitr">Statistical Functions (R/distributions.R, R/optimize.R, R/fit.R)<a class="anchor" aria-label="anchor" href="#statistical-functions-rdistributionsr-roptimizer-rfitr"></a></h3>
-<ul><li>
-<strong>Log-likelihoods</strong>: <code>loglik_normal</code>, <code>loglik_exponential</code>, <code>loglik_poisson</code>, <code>loglik_binomial</code>, <code>loglik_gamma</code>, <code>loglik_beta</code>
-</li>
-<li>
-<strong>Optimization</strong>: <code>gradient_ascent</code>, <code>gradient_descent</code>, <code>newton_raphson</code>, <code>bfgs</code>, <code>lbfgs</code>
-</li>
-<li>
-<strong>Model fitting</strong>: <code><a href="reference/fit.html">fit()</a></code> returns <code>femtofit</code> object with standard R generics</li>
-<li>
-<strong>Inference</strong>: <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>
-</li>
-</ul></div>
-</div>
-<div class="section level2">
-<h2 id="development-commands">Development Commands<a class="anchor" aria-label="anchor" href="#development-commands"></a></h2>
-<div class="section level3">
-<h3 id="build-and-documentation">Build and Documentation<a class="anchor" aria-label="anchor" href="#build-and-documentation"></a></h3>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/document.html" class="external-link">document</a></span><span class="op">(</span><span class="op">)</span>  <span class="co"># Generate roxygen2 docs</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/build.html" class="external-link">build</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/install.html" class="external-link">install</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>Second derivatives via forward-over-reverse mode: - <strong>dual</strong>: Stores (primal, tangent) pairs for forward-mode AD - <strong>hessian()</strong>: Creates dual numbers with value primals, runs forward pass to build tangent graph, runs backward on tangent for d²f/dθⱼdθᵢ</p>
 </div>
 <div class="section level3">
-<h3 id="testing">Testing<a class="anchor" aria-label="anchor" href="#testing"></a></h3>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">test</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu">covr</span><span class="fu">::</span><span class="fu"><a href="http://covr.r-lib.org/reference/package_coverage.html" class="external-link">package_coverage</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Test files: - <code>test-ops.R</code>: Arithmetic, transcendentals, activation functions - <code>test-numerical-gradients.R</code>: Gradient validation via finite differences - <code>test-math-ops.R</code>: lgamma, digamma, sin, cos, etc. - <code>test-dual.R</code>: Forward-mode AD and dual number operations - <code>test-hessian.R</code>: Hessian computation - <code>test-distributions.R</code>: Log-likelihood functions - <code>test-optimize.R</code>: Optimization and MLE routines - <code>test-fit.R</code>: fit() function and femtofit class with R generics - <code>test-analytical.R</code>: Known gradients/Hessians (power rule, chain rule, etc.) - <code>test-stability.R</code>: Numerical stability utilities (logsumexp, softmax, etc.)</p>
-</div>
+<h3 id="statistical-infrastructure">Statistical Infrastructure<a class="anchor" aria-label="anchor" href="#statistical-infrastructure"></a></h3>
+<table class="table"><colgroup><col width="40%"><col width="60%"></colgroup><thead><tr class="header"><th>File</th>
+<th>Purpose</th>
+</tr></thead><tbody><tr class="odd"><td><code>R/distributions.R</code></td>
+<td>Log-likelihoods: normal, exponential, Poisson, binomial, gamma, beta, negbinom, Weibull, Pareto</td>
+</tr><tr class="even"><td><code>R/optimize.R</code></td>
+<td>Optimizers: gradient_ascent/descent, newton_raphson, bfgs, lbfgs, find_mle</td>
+</tr><tr class="odd"><td><code>R/fit.R</code></td>
+<td>
+<code><a href="reference/fit.html">fit()</a></code> returns femtofit with R generics (coef, vcov, confint, logLik, AIC, BIC, summary)</td>
+</tr><tr class="even"><td><code>R/hypothesis.R</code></td>
+<td>
+<code><a href="reference/lrt.html">lrt()</a></code> for LR tests, <code><a href="reference/wald_test.html">wald_test()</a></code> for Wald tests (hypothesize-compatible)</td>
+</tr><tr class="odd"><td><code>R/profile.R</code></td>
+<td>
+<code><a href="reference/profile_loglik.html">profile_loglik()</a></code>, <code><a href="reference/confint_profile.html">confint_profile()</a></code> for profile-based CIs</td>
+</tr><tr class="even"><td><code>R/bootstrap.R</code></td>
+<td>
+<code><a href="reference/bootstrap_fit.html">bootstrap_fit()</a></code> with percentile/basic/normal CIs</td>
+</tr><tr class="odd"><td><code>R/diagnostics.R</code></td>
+<td>
+<code><a href="reference/check_hessian.html">check_hessian()</a></code>, <code><a href="reference/check_convergence.html">check_convergence()</a></code>, <code><a href="reference/diagnostics.html">diagnostics()</a></code>, <code><a href="reference/se_reliable.html">se_reliable()</a></code>
+</td>
+</tr><tr class="even"><td><code>R/transforms.R</code></td>
+<td>
+<code><a href="reference/positive.html">positive()</a></code>, <code><a href="reference/probability.html">probability()</a></code>, <code><a href="reference/bounded.html">bounded()</a></code> and inverse transforms</td>
+</tr><tr class="odd"><td><code>R/stability.R</code></td>
+<td>logsumexp, softmax, log_sigmoid, sigmoid_stable, safe log/div/exp</td>
+</tr></tbody></table></div>
 </div>
 <div class="section level2">
 <h2 id="key-design-principles">Key Design Principles<a class="anchor" aria-label="anchor" href="#key-design-principles"></a></h2>
@@ -109,31 +108,29 @@
 <li>
 <strong>Statistics focus</strong>: Designed for MLE, Hessians, and inference rather than deep learning</li>
 <li>
-<strong>Base R generics</strong>: Uses standard R generics (<code>coef</code>, <code>vcov</code>, <code>confint</code>, <code>logLik</code>) for interoperability</li>
+<strong>Base R generics</strong>: Uses standard R generics for interoperability</li>
 <li>
 <strong>Matrix representation</strong>: All values are matrices internally (see DESIGN.md)</li>
 <li>
-<strong>Graph Construction</strong>: Operations automatically build computational graphs</li>
+<strong>Lazy gradient computation</strong>: Gradients only computed on <code><a href="reference/backward.html">backward()</a></code> call</li>
 <li>
-<strong>Lazy Gradient Computation</strong>: Gradients only computed on <code><a href="reference/backward.html">backward()</a></code> call</li>
-<li>
-<strong>Gradient Accumulation</strong>: Parent node gradients accumulate from multiple children</li>
+<strong>Gradient accumulation</strong>: Parent node gradients accumulate from multiple children</li>
 </ol></div>
 <div class="section level2">
 <h2 id="important-implementation-details">Important Implementation Details<a class="anchor" aria-label="anchor" href="#important-implementation-details"></a></h2>
 <div class="section level3">
 <h3 id="matrix-representation">Matrix Representation<a class="anchor" aria-label="anchor" href="#matrix-representation"></a></h3>
-<p>All data is stored as matrices (see DESIGN.md for rationale): - Scalars are 1×1 matrices - Vectors are n×1 column matrices - Matrices are m×n matrices</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<p>All data is stored as matrices (see DESIGN.md for rationale):</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/val.html">val</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span>           <span class="co"># 1×1 matrix internally</span></span>
 <span><span class="fu"><a href="reference/val.html">val</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">3</span><span class="op">)</span><span class="op">)</span>    <span class="co"># 3×1 column matrix internally</span></span>
-<span><span class="fu"><a href="reference/data.html">data</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>          <span class="co"># Returns scalar for 1×1 (drop=TRUE default)</span></span>
-<span><span class="fu"><a href="reference/data.html">data</a></span><span class="op">(</span><span class="va">x</span>, drop<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span>  <span class="co"># Always returns matrix</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/get_data.html">get_data</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>          <span class="co"># Returns scalar for 1×1 (drop=TRUE default)</span></span>
+<span><span class="fu"><a href="reference/get_data.html">get_data</a></span><span class="op">(</span><span class="va">x</span>, drop<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span>  <span class="co"># Always returns matrix</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="broadcasting">Broadcasting<a class="anchor" aria-label="anchor" href="#broadcasting"></a></h3>
 <p>Scalar (1×1) matrices broadcast over larger matrices:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/val.html">val</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>           <span class="co"># 1×1</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/val.html">val</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">3</span><span class="op">)</span><span class="op">)</span>    <span class="co"># 3×1</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="va">a</span> <span class="op">*</span> <span class="va">x</span>            <span class="co"># 3×1: c(2,4,6)</span></span>
@@ -143,38 +140,25 @@
 </div>
 <div class="section level3">
 <h3 id="operator-dispatch">Operator Dispatch<a class="anchor" aria-label="anchor" href="#operator-dispatch"></a></h3>
-<p>R dispatches S3 methods based on the <strong>first</strong> argument. However, femtograd now handles both orderings:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<p>R dispatches S3 methods based on the first argument. femtograd handles both orderings:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/val.html">val</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">*</span> <span class="fl">2</span>     <span class="co"># Works: dispatches to *.value</span></span>
-<span><span class="fl">2</span> <span class="op">*</span> <span class="va">x</span>     <span class="co"># Also works: scalar is converted to value internally</span></span></code></pre></div>
+<span><span class="fl">2</span> <span class="op">*</span> <span class="va">x</span>     <span class="co"># Also works: scalar converted to value internally</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="gradient-update-pattern">Gradient Update Pattern<a class="anchor" aria-label="anchor" href="#gradient-update-pattern"></a></h3>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># WRONG: Creates new value, breaks graph</span></span>
 <span><span class="va">rate</span> <span class="op">&lt;-</span> <span class="va">rate</span> <span class="op">+</span> <span class="va">lr</span> <span class="op">*</span> <span class="fu"><a href="reference/grad.html">grad</a></span><span class="op">(</span><span class="va">rate</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># CORRECT: Update data in place</span></span>
-<span><span class="fu"><a href="reference/data.html">data</a></span><span class="op">(</span><span class="va">rate</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/data.html">data</a></span><span class="op">(</span><span class="va">rate</span><span class="op">)</span> <span class="op">+</span> <span class="va">lr</span> <span class="op">*</span> <span class="fu"><a href="reference/grad.html">grad</a></span><span class="op">(</span><span class="va">rate</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="hessian-computation">Hessian Computation<a class="anchor" aria-label="anchor" href="#hessian-computation"></a></h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">loss_fn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">mu</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="va">sigma</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="fu"><a href="reference/loglik_normal.html">loglik_normal</a></span><span class="op">(</span><span class="va">mu</span>, <span class="va">sigma</span>, <span class="va">data</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="va">params</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="reference/val.html">val</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="reference/val.html">val</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">H</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/hessian.html">hessian</a></span><span class="op">(</span><span class="va">loss_fn</span>, <span class="va">params</span><span class="op">)</span></span>
-<span><span class="va">se</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/std_errors.html">std_errors</a></span><span class="op">(</span><span class="va">H</span>, is_loglik <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/get_data.html">get_data</a></span><span class="op">(</span><span class="va">rate</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_data.html">get_data</a></span><span class="op">(</span><span class="va">rate</span><span class="op">)</span> <span class="op">+</span> <span class="va">lr</span> <span class="op">*</span> <span class="fu"><a href="reference/grad.html">grad</a></span><span class="op">(</span><span class="va">rate</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="finding-mle-with-standard-errors-recommended">Finding MLE with Standard Errors (Recommended)<a class="anchor" aria-label="anchor" href="#finding-mle-with-standard-errors-recommended"></a></h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Define log-likelihood with named parameters</span></span>
-<span><span class="co"># Use log-parameterization for constrained parameters (e.g., sigma &gt; 0)</span></span>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Use log-parameterization for constrained parameters (e.g., sigma &gt; 0)</span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/fit.html">fit</a></span><span class="op">(</span></span>
 <span>  <span class="kw">function</span><span class="op">(</span><span class="va">mu</span>, <span class="va">log_sigma</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">sigma</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">log_sigma</span><span class="op">)</span></span>
@@ -183,41 +167,89 @@
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mu <span class="op">=</span> <span class="fl">0</span>, log_sigma <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Standard R generics</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>      <span class="co"># Named parameter estimates</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>      <span class="co"># Variance-covariance matrix</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>   <span class="co"># 95% confidence intervals</span></span>
 <span><span class="fu"><a href="reference/se.html">se</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>        <span class="co"># Standard errors</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>    <span class="co"># Log-likelihood (works with AIC/BIC)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>       <span class="co"># Akaike information criterion</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span>   <span class="co"># Full summary with z-values and p-values</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="alternative-low-level-find_mle">Alternative: Low-level find_mle()<a class="anchor" aria-label="anchor" href="#alternative-low-level-find_mle"></a></h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/find_mle.html">find_mle</a></span><span class="op">(</span><span class="va">loglik_fn</span>, <span class="va">initial_params</span><span class="op">)</span></span>
-<span><span class="va">result</span><span class="op">$</span><span class="va">estimate</span>  <span class="co"># MLE values</span></span>
-<span><span class="va">result</span><span class="op">$</span><span class="va">se</span>        <span class="co"># Standard errors</span></span>
-<span><span class="va">result</span><span class="op">$</span><span class="va">vcov</span>      <span class="co"># Variance-covariance matrix</span></span></code></pre></div>
+<h3 id="hypothesis-testing">Hypothesis Testing<a class="anchor" aria-label="anchor" href="#hypothesis-testing"></a></h3>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Likelihood ratio test</span></span>
+<span><span class="fu"><a href="reference/lrt.html">lrt</a></span><span class="op">(</span><span class="va">null_model</span>, <span class="va">alt_model</span>, df <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Wald test on fitted model</span></span>
+<span><span class="fu"><a href="reference/wald_test.html">wald_test</a></span><span class="op">(</span><span class="va">fitted_model</span>, parm <span class="op">=</span> <span class="st">"mu"</span>, null_value <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Access results</span></span>
+<span><span class="fu"><a href="reference/pval.html">pval</a></span><span class="op">(</span><span class="va">test_result</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/test_stat.html">test_stat</a></span><span class="op">(</span><span class="va">test_result</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/is_significant_at.html">is_significant_at</a></span><span class="op">(</span><span class="va">test_result</span>, alpha <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="bootstrap-inference">Bootstrap Inference<a class="anchor" aria-label="anchor" href="#bootstrap-inference"></a></h3>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># loglik_maker pattern: function that takes data, returns loglik function</span></span>
+<span><span class="va">boot_result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bootstrap_fit.html">bootstrap_fit</a></span><span class="op">(</span></span>
+<span>  loglik_maker <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="kw">function</span><span class="op">(</span><span class="va">rate</span><span class="op">)</span> <span class="fu"><a href="reference/loglik_exponential.html">loglik_exponential</a></span><span class="op">(</span><span class="va">rate</span>, <span class="va">d</span><span class="op">)</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">x</span>,</span>
+<span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rate <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  n_boot <span class="op">=</span> <span class="fl">500</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">boot_result</span>, type <span class="op">=</span> <span class="st">"percentile"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="parameter-constraints">Parameter Constraints<a class="anchor" aria-label="anchor" href="#parameter-constraints"></a></h3>
-<p>For constrained parameters, use transformations:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># sigma &gt; 0: use log_sigma, then exp(log_sigma) in likelihood</span></span>
-<span><span class="co"># 0 &lt; p &lt; 1: use logit_p, then sigmoid(logit_p) in likelihood</span></span>
+<p>Use built-in transforms for constrained parameters:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># sigma &gt; 0: use positive() or exp()</span></span>
+<span><span class="co"># 0 &lt; p &lt; 1: use probability() or sigmoid()</span></span>
+<span><span class="co"># a &lt; x &lt; b: use bounded(x, a, b)</span></span>
 <span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/fit.html">fit</a></span><span class="op">(</span></span>
 <span>  <span class="kw">function</span><span class="op">(</span><span class="va">mu</span>, <span class="va">log_sigma</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">sigma</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">log_sigma</span><span class="op">)</span>  <span class="co"># Ensures sigma &gt; 0</span></span>
+<span>    <span class="va">sigma</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/positive.html">positive</a></span><span class="op">(</span><span class="va">log_sigma</span><span class="op">)</span>  <span class="co"># or exp(log_sigma)</span></span>
 <span>    <span class="fu"><a href="reference/loglik_normal.html">loglik_normal</a></span><span class="op">(</span><span class="va">mu</span>, <span class="va">sigma</span>, <span class="va">data</span><span class="op">)</span></span>
 <span>  <span class="op">}</span>,</span>
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>mu <span class="op">=</span> <span class="fl">0</span>, log_sigma <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># To get sigma estimate: exp(coef(result)["log_sigma"])</span></span></code></pre></div>
+<span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
+<div class="section level2">
+<h2 id="test-files">Test Files<a class="anchor" aria-label="anchor" href="#test-files"></a></h2>
+<ul><li>
+<code>test-ops.R</code>: Arithmetic, transcendentals, activation functions</li>
+<li>
+<code>test-numerical-gradients.R</code>: Gradient validation via finite differences</li>
+<li>
+<code>test-math-ops.R</code>: lgamma, digamma, sin, cos, etc.</li>
+<li>
+<code>test-dual.R</code>: Forward-mode AD and dual number operations</li>
+<li>
+<code>test-hessian.R</code>: Hessian computation</li>
+<li>
+<code>test-distributions.R</code>: Log-likelihood functions</li>
+<li>
+<code>test-optimize.R</code>: Optimization and MLE routines</li>
+<li>
+<code>test-fit.R</code>: fit() function and femtofit class</li>
+<li>
+<code>test-hypothesis.R</code>: LR tests, Wald tests</li>
+<li>
+<code>test-profile.R</code>: Profile likelihood</li>
+<li>
+<code>test-bootstrap.R</code>: Bootstrap inference</li>
+<li>
+<code>test-diagnostics.R</code>: Model diagnostics</li>
+<li>
+<code>test-transforms.R</code>: Parameter transforms</li>
+<li>
+<code>test-stability.R</code>: Numerical stability utilities</li>
+<li>
+<code>test-analytical.R</code>: Known gradients/Hessians (power rule, chain rule, etc.)</li>
+</ul></div>
 </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

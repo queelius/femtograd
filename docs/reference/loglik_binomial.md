@@ -1,7 +1,7 @@
 # Binomial distribution log-likelihood
 
-Computes the log-likelihood for binomial observations. L(p\|x,n) =
-Σxᵢ\*log(p) + (nᵢ-xᵢ)\*log(1-p) + log(C(nᵢ,xᵢ))
+Computes the log-likelihood for binomial observations.
+`L(p|x,n) = sum(x*log(p) + (n-x)*log(1-p) + log(C(n,x)))`
 
 ## Usage
 

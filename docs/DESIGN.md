@@ -14,9 +14,9 @@ x <- val(3)
 y <- val(c(1, 2, 3))
 z <- x + c(1, 2, 3)  # scalar val + vector
 
-data(x)    # scalar
-data(y)    # vector
-data(z)    # vector (from broadcasting)
+get_data(x)    # scalar
+get_data(y)    # vector
+get_data(z)    # vector (from broadcasting)
 grad(x)    # scalar or vector, depending on computation graph
 ```
 
@@ -36,7 +36,7 @@ Standardize on matrices. Everything is 2-dimensional:
 - Matrices are m×n matrices
 
 This means: -
-[`data()`](https://queelius.github.io/femtograd/reference/data.md)
+[`get_data()`](https://queelius.github.io/femtograd/reference/get_data.md)
 always returns a matrix -
 [`grad()`](https://queelius.github.io/femtograd/reference/grad.md)
 always returns a matrix (same dimensions as the value) -
@@ -136,8 +136,8 @@ val(c(1, 2, 3))  # becomes 3×1 column vector
 This preserves a simple API while maintaining internal consistency.
 
 **Smart dropping**: By default,
-[`data()`](https://queelius.github.io/femtograd/reference/data.md) and
-[`grad()`](https://queelius.github.io/femtograd/reference/grad.md)
+[`get_data()`](https://queelius.github.io/femtograd/reference/get_data.md)
+and [`grad()`](https://queelius.github.io/femtograd/reference/grad.md)
 return scalars for 1×1 matrices (using `drop=TRUE`). This means most
 scalar operations work naturally:
 
@@ -145,14 +145,14 @@ scalar operations work naturally:
 x <- val(3)
 y <- x^2
 backward(y)
-data(y)   # Returns 9 (scalar), not matrix(9, 1, 1)
+get_data(y)   # Returns 9 (scalar), not matrix(9, 1, 1)
 grad(x)   # Returns 6 (scalar)
 ```
 
 For explicit matrix returns, use `drop=FALSE`:
 
 ``` r
-data(x, drop = FALSE)  # Returns 1×1 matrix
+get_data(x, drop = FALSE)  # Returns 1×1 matrix
 ```
 
 ### Broadcasting

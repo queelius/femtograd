@@ -16,8 +16,17 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/architecture.html">Architecture of an AD Engine</a></li>
+    <li><a class="dropdown-item" href="../articles/computational-graphs.html">How Automatic Differentiation Works</a></li>
+    <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started with femtograd</a></li>
+    <li><a class="dropdown-item" href="../articles/inference.html">Statistical Inference with femtograd</a></li>
+    <li><a class="dropdown-item" href="../articles/survival-analysis.html">Survival Analysis from Scratch</a></li>
+  </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/queelius/femtograd/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -45,6 +54,13 @@
 
         </dt>
         <dd>Absolute value for value objects</dd>
+
+        <dt>
+
+          <code><a href="anova.femtofit.html">anova(<i>&lt;femtofit&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Analysis of variance for femtofit models</dd>
 
         <dt>
 
@@ -111,6 +127,13 @@
 
         <dt>
 
+          <code><a href="compare.html">compare()</a></code>
+
+        </dt>
+        <dd>Compare multiple fitted models</dd>
+
+        <dt>
+
           <code><a href="confint.bootstrap_result.html">confint(<i>&lt;bootstrap_result&gt;</i>)</a></code>
 
         </dt>
@@ -136,34 +159,6 @@
 
         </dt>
         <dd>Cosine function for value objects</dd>
-
-        <dt>
-
-          <code><a href="data-set.html">`data&lt;-`()</a></code>
-
-        </dt>
-        <dd>Set the data of a value object</dd>
-
-        <dt>
-
-          <code><a href="data.html">x</a></code>
-
-        </dt>
-        <dd>Retrieve the data stored by an object.</dd>
-
-        <dt>
-
-          <code><a href="data.default.html">data(<i>&lt;default&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Default implementation for retrieving the data from a differentiable object</dd>
-
-        <dt>
-
-          <code><a href="data.value.html">data(<i>&lt;value&gt;</i>)</a></code>
-
-        </dt>
-        <dd>Retrieve the data matrix from a value object</dd>
 
         <dt>
 
@@ -276,6 +271,13 @@
 
         </dt>
         <dd>Statistical model fitting with automatic differentiation</dd>
+
+        <dt>
+
+          <code><a href="get_data.html">get_data()</a></code> <code><a href="get_data.html">`get_data&lt;-`()</a></code>
+
+        </dt>
+        <dd>Retrieve the data stored by an object</dd>
 
         <dt>
 
@@ -601,10 +603,24 @@
 
         <dt>
 
+          <code><a href="predict.femtofit.html">predict(<i>&lt;femtofit&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Predictions from a fitted model</dd>
+
+        <dt>
+
           <code><a href="primal.html">primal()</a></code>
 
         </dt>
         <dd>Extract primal from dual or return value unchanged</dd>
+
+        <dt>
+
+          <code><a href="print.anova.femtofit.html">print(<i>&lt;anova.femtofit&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Print anova table for femtofit</dd>
 
         <dt>
 
@@ -626,6 +642,13 @@
 
         </dt>
         <dd>Print method for likelihood ratio test</dd>
+
+        <dt>
+
+          <code><a href="print.model_comparison.html">print(<i>&lt;model_comparison&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Print model comparison</dd>
 
         <dt>
 
@@ -857,6 +880,13 @@
 
         </dt>
         <dd>Wald Test for Model Parameters</dd>
+
+        <dt>
+
+          <code><a href="zero_grad.html">zero_grad()</a></code>
+
+        </dt>
+        <dd>Reset gradients to zero</dd>
       </dl></div>
   </main></div>
 

@@ -1,7 +1,8 @@
 # Logistic regression log-likelihood (binary)
 
-Computes the log-likelihood for binary logistic regression. L(β\|X,y) =
-Σyᵢ\*log(pᵢ) + (1-yᵢ)\*log(1-pᵢ) where pᵢ = sigmoid(Xᵢ·β)
+Computes the log-likelihood for binary logistic regression.
+`L(beta|X,y) = sum(y*log(p) + (1-y)*log(1-p))` where
+`p = sigmoid(X %*% beta)`
 
 ## Usage
 

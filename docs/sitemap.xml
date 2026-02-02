@@ -3,9 +3,16 @@
 <url><loc>https://queelius.github.io/femtograd/CLAUDE.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/DESIGN.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/LICENSE.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/articles/architecture.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/articles/computational-graphs.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/articles/getting-started.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/articles/index.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/articles/inference.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/articles/survival-analysis.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/authors.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/index.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/abs.value.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/reference/anova.femtofit.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/as_matrix.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/backward.default.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/backward.html</loc></url>
@@ -17,6 +24,7 @@
 <url><loc>https://queelius.github.io/femtograd/reference/broadcast_matrices.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/check_convergence.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/check_hessian.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/reference/compare.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/confint.bootstrap_result.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/confint_mle.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/confint_profile.html</loc></url>
@@ -42,6 +50,7 @@
 <url><loc>https://queelius.github.io/femtograd/reference/fisher_scoring.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/fit.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/fitting.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/reference/get_data.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/grad.default.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/grad.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/grad.value.html</loc></url>
@@ -90,10 +99,13 @@
 <url><loc>https://queelius.github.io/femtograd/reference/plus-.value.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/positive.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/pow-.value.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/reference/predict.femtofit.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/primal.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/reference/print.anova.femtofit.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/print.bootstrap_result.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/print.hessian_check.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/print.likelihood_ratio_test.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/reference/print.model_comparison.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/print.profile_likelihood.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/print.value.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/print.wald_test.html</loc></url>
@@ -133,5 +145,6 @@
 <url><loc>https://queelius.github.io/femtograd/reference/value.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/vcov_matrix.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/wald_test.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/reference/zero_grad.html</loc></url>
 </urlset>
 

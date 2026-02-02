@@ -16,7 +16,10 @@ Automatic differentiation for statistical computing in R.
 ## Installation
 
 ```r
-# Install from GitHub
+# Install from r-universe (recommended)
+install.packages("femtograd", repos = "https://queelius.r-universe.dev")
+
+# Or install from GitHub
 devtools::install_github("queelius/femtograd")
 ```
 

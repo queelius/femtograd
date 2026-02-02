@@ -25,7 +25,10 @@ for **pedagogy and modern statistics** rather than large-scale ML.
 ## Installation
 
 ``` r
-# Install from GitHub
+# Install from r-universe (recommended)
+install.packages("femtograd", repos = "https://queelius.r-universe.dev")
+
+# Or install from GitHub
 devtools::install_github("queelius/femtograd")
 ```
 

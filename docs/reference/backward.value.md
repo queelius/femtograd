@@ -8,12 +8,12 @@ gradient of the output node to a matrix of ones (same shape as data).
 
 ``` r
 # S3 method for class 'value'
-backward(x, ...)
+backward(e, ...)
 ```
 
 ## Arguments
 
-- x:
+- e:
 
   A value object for which the backward pass should be performed
 

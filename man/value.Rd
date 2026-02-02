@@ -21,7 +21,7 @@ All data in femtograd uses matrix representation:
 \item Matrices are m x n matrices
 }
 
-This ensures consistent behavior for data(), grad(), and hessian().
+This ensures consistent behavior for get_data(), grad(), and hessian().
 }
 \section{Public fields}{
 \if{html}{\out{<div class="r6-fields">}}

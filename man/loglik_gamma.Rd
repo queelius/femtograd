@@ -21,6 +21,6 @@ Computes the log-likelihood for i.i.d. gamma observations.
 L(α,β|x) = n\emph{α}log(β) - n*log(Γ(α)) + (α-1)\emph{Σlog(xᵢ) - β}Σxᵢ
 }
 \details{
-The gamma distribution is parameterized with shape α and rate β,
-where E\link{X} = α/β and Var\link{X} = α/β².
+The gamma distribution is parameterized with shape alpha and rate beta,
+where \code{E(X) = alpha/beta} and \code{Var(X) = alpha/beta^2}.
 }

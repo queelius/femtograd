@@ -20,8 +20,17 @@ other inference quantities computed automatically via autodiff."></head><body>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/architecture.html">Architecture of an AD Engine</a></li>
+    <li><a class="dropdown-item" href="../articles/computational-graphs.html">How Automatic Differentiation Works</a></li>
+    <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started with femtograd</a></li>
+    <li><a class="dropdown-item" href="../articles/inference.html">Statistical Inference with femtograd</a></li>
+    <li><a class="dropdown-item" href="../articles/survival-analysis.html">Survival Analysis from Scratch</a></li>
+  </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/queelius/femtograd/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -31,7 +40,7 @@ other inference quantities computed automatically via autodiff."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Fit a model via maximum likelihood</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/queelius/femtograd/blob/HEAD/R/fit.R" class="external-link"><code>R/fit.R</code></a></small>
       <div class="d-none name"><code>fit.Rd</code></div>
     </div>
 
@@ -43,7 +52,13 @@ other inference quantities computed automatically via autodiff.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">fit</span><span class="op">(</span><span class="va">loglik</span>, <span class="va">params</span>, method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bfgs"</span>, <span class="st">"lbfgs"</span>, <span class="st">"newton"</span>, <span class="st">"gradient"</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">fit</span><span class="op">(</span></span>
+<span>  <span class="va">loglik</span>,</span>
+<span>  <span class="va">params</span>,</span>
+<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bfgs"</span>, <span class="st">"lbfgs"</span>, <span class="st">"newton"</span>, <span class="st">"gradient"</span><span class="op">)</span>,</span>
+<span>  predict_fn <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -63,6 +78,13 @@ e.g., <code>c(mu = 0, sigma = 1)</code>.</p></dd>
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
 <dd><p>Optimization method: "bfgs" (default), "lbfgs", "newton", or "gradient".</p></dd>
+
+
+<dt id="arg-predict-fn">predict_fn<a class="anchor" aria-label="anchor" href="#arg-predict-fn"></a></dt>
+<dd><p>Optional prediction function. Should take arguments
+<code>(params, newdata)</code> where <code>params</code> is a named list of parameter values
+and <code>newdata</code> is the new data for prediction. If provided, enables
+use of <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> on the fitted model.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

@@ -36,7 +36,7 @@ NULL
 #' # Parameter that must be positive
 #' log_sigma <- val(-1)
 #' sigma <- positive(log_sigma)  # exp(-1) ≈ 0.368
-#' data(sigma)
+#' get_data(sigma)
 #'
 #' # Works in optimization
 #' fit(
@@ -79,7 +79,7 @@ positive <- function(x) {
 #' # Parameter that must be in (0, 1)
 #' logit_p <- val(2)
 #' p <- probability(logit_p)  # sigmoid(2) ≈ 0.88
-#' data(p)
+#' get_data(p)
 #' }
 #'
 #' @export
@@ -111,7 +111,7 @@ probability <- function(x) {
 #' # Parameter in (0, 10)
 #' raw <- val(0)
 #' param <- bounded(raw, 0, 10)  # sigmoid(0) * 10 = 5
-#' data(param)
+#' get_data(param)
 #'
 #' # Correlation parameter in (-1, 1)
 #' raw_rho <- val(1)

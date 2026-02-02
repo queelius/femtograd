@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "femtograd: Automatic Differentiation for Statistical Computing"
+version: 0.3.0
+authors:
+  - family-names: Towell
+    given-names: Alexander
+    email: lex@metafunctor.com
+    orcid: "https://orcid.org/0000-0001-6443-9897"
+    affiliation: "Southern Illinois University Edwardsville"
+abstract: >-
+  Automatic differentiation via reverse-mode AD (backpropagation) for
+  first-order gradients and forward-over-reverse AD for Hessian computation.
+  Includes log-likelihood functions for exponential family distributions,
+  MLE optimization with base R generics, hypothesis testing, profile
+  likelihood, bootstrap inference, and model diagnostics. Designed for
+  pedagogy and modern statistics rather than large-scale ML.
+license: GPL-3.0-or-later
+repository-code: "https://github.com/queelius/femtograd"
+url: "https://queelius.github.io/femtograd/"
+keywords:
+  - automatic-differentiation
+  - backpropagation
+  - maximum-likelihood
+  - hessian
+  - statistics
+  - computational-graph
+  - inference
+  - pedagogy
+  - r-package

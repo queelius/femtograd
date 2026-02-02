@@ -84,6 +84,6 @@ if (FALSE) { # \dontrun{
 x <- rexp(100, rate = 2)
 loglik <- function(p) loglik_exponential(p[[1]], x)
 result <- gradient_ascent(loglik, list(val(1)))
-data(result$params[[1]])  # Should be close to 1/mean(x)
+get_data(result$params[[1]])  # Should be close to 1/mean(x)
 } # }
 ```

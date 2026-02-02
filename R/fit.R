@@ -6,6 +6,8 @@
 #' `coef()`, `vcov()`, `confint()`, `logLik()`, etc.
 #'
 #' @name fitting
+#' @importFrom stats coef confint vcov sd setNames
+#' @importFrom graphics abline legend
 NULL
 
 
@@ -24,6 +26,10 @@ NULL
 #' @param params Named numeric vector of initial parameter values,
 #'   e.g., `c(mu = 0, sigma = 1)`.
 #' @param method Optimization method: "bfgs" (default), "lbfgs", "newton", or "gradient".
+#' @param predict_fn Optional prediction function. Should take arguments
+#'   `(params, newdata)` where `params` is a named list of parameter values
+#'   and `newdata` is the new data for prediction. If provided, enables
+#'   use of `predict()` on the fitted model.
 #' @param ... Additional arguments passed to the optimizer.
 #'
 #' @return A `femtofit` object containing:
@@ -62,7 +68,8 @@ NULL
 #' }
 #'
 #' @export
-fit <- function(loglik, params, method = c("bfgs", "lbfgs", "newton", "gradient"), ...) {
+fit <- function(loglik, params, method = c("bfgs", "lbfgs", "newton", "gradient"),
+                predict_fn = NULL, ...) {
   method <- match.arg(method)
   call <- match.call()
 
@@ -108,7 +115,7 @@ fit <- function(loglik, params, method = c("bfgs", "lbfgs", "newton", "gradient"
   )
 
   # Extract estimates
-  estimate <- sapply(opt$params, data)
+  estimate <- sapply(opt$params, get_data)
   names(estimate) <- param_names
 
   # Compute Hessian if not already computed (newton provides it)
@@ -140,7 +147,8 @@ fit <- function(loglik, params, method = c("bfgs", "lbfgs", "newton", "gradient"
     gradient = opt$gradient,
     converged = opt$converged,
     iterations = opt$iterations,
-    call = call
+    call = call,
+    predict_fn = predict_fn
   )
 }
 
@@ -160,13 +168,14 @@ fit <- function(loglik, params, method = c("bfgs", "lbfgs", "newton", "gradient"
 #' @param iterations Number of iterations performed.
 #' @param nobs Number of observations (optional).
 #' @param call The original function call (optional).
+#' @param predict_fn Optional prediction function (optional).
 #'
 #' @return A `femtofit` object.
 #'
 #' @export
 femtofit <- function(coefficients, vcov, loglik, hessian = NULL,
                      gradient = NULL, converged = TRUE, iterations = NA_integer_,
-                     nobs = NULL, call = NULL) {
+                     nobs = NULL, call = NULL, predict_fn = NULL) {
   structure(
     list(
       coefficients = coefficients,
@@ -177,7 +186,8 @@ femtofit <- function(coefficients, vcov, loglik, hessian = NULL,
       converged = converged,
       iterations = iterations,
       nobs = nobs,
-      call = call
+      call = call,
+      predict_fn = predict_fn
     ),
     class = "femtofit"
   )
@@ -373,7 +383,279 @@ observed_info.femtofit <- function(object, ...) {
 }
 
 
+#' Predictions from a fitted model
+#'
+#' Generate predictions from a `femtofit` object using the prediction
+#' function supplied at fit time.
+#'
+#' @param object A `femtofit` object.
+#' @param newdata New data for prediction. The format depends on the
+#'   prediction function provided to `fit()`.
+#' @param ... Additional arguments passed to the prediction function.
+#'
+#' @return Predictions, as returned by the prediction function.
+#'
+#' @details
+#' For `predict()` to work, a `predict_fn` must have been provided
+#' when calling `fit()`. The prediction function should have signature
+#' `function(params, newdata, ...)` where `params` is a named list
+#' of parameter values.
+#'
+#' @examples
+#' \dontrun{
+#' # Linear regression example
+#' x <- 1:10
+#' y <- 2 + 3*x + rnorm(10, sd = 0.5)
+#'
+#' # Fit with prediction function
+#' result <- fit(
+#'   function(a, b, log_sigma) {
+#'     sigma <- exp(log_sigma)
+#'     predicted <- a + b * x
+#'     loglik_normal(predicted, sigma, y)
+#'   },
+#'   params = c(a = 0, b = 1, log_sigma = 0),
+#'   predict_fn = function(params, newdata) {
+#'     params$a + params$b * newdata
+#'   }
+#' )
+#'
+#' # Predict for new x values
+#' predict(result, newdata = c(11, 12, 13))
+#' }
+#'
+#' @export
+predict.femtofit <- function(object, newdata, ...) {
+  if (is.null(object$predict_fn)) {
+    stop("No prediction function available. ",
+         "Supply predict_fn to fit() to enable predictions.")
+  }
+
+  # Convert coefficients to named list
+  params <- as.list(coef(object))
+
+  object$predict_fn(params, newdata, ...)
+}
+
+
 # Helper function to format percentages for confint column names
 format_percent <- function(x) {
   paste0(format(100 * x, trim = TRUE, scientific = FALSE), "%")
+}
+
+
+#' Compare multiple fitted models
+#'
+#' Creates a comparison table of AIC, BIC, and other statistics for
+#' multiple fitted models. Useful for model selection.
+#'
+#' @param ... One or more `femtofit` objects to compare.
+#' @param names Optional character vector of model names. If not provided,
+#'   names are extracted from the call or generated automatically.
+#'
+#' @return A data.frame with columns for each model's statistics,
+#'   including log-likelihood, AIC, BIC, delta AIC, and AIC weights.
+#'
+#' @details
+#' Models are ranked by AIC. Delta AIC is calculated relative to the
+#' best model (lowest AIC). AIC weights represent the relative likelihood
+#' that each model is the best, assuming one of the models is true.
+#'
+#' @examples
+#' \dontrun{
+#' # Fit competing models
+#' m1 <- fit(function(mu) loglik_normal(mu, 1, x), c(mu = 0))
+#' m2 <- fit(function(mu, sigma) loglik_normal(mu, sigma, x), c(mu = 0, sigma = 1))
+#'
+#' # Compare models
+#' compare(m1, m2, names = c("Fixed sigma", "Free sigma"))
+#' }
+#'
+#' @seealso \code{\link{anova.femtofit}} for likelihood ratio tests
+#' @export
+compare <- function(..., names = NULL) {
+  models <- list(...)
+
+  if (length(models) == 0) {
+    stop("At least one model must be provided")
+  }
+
+  # Validate all models are femtofit
+  for (i in seq_along(models)) {
+    if (!inherits(models[[i]], "femtofit")) {
+      stop("All arguments must be femtofit objects")
+    }
+  }
+
+  # Extract model names
+  if (is.null(names)) {
+    call_args <- as.list(match.call())[-1]
+    call_args$names <- NULL
+    names <- sapply(call_args, deparse)
+    if (length(names) != length(models)) {
+      names <- paste0("Model ", seq_along(models))
+    }
+  }
+
+  # Extract statistics
+  n_models <- length(models)
+  df <- sapply(models, function(m) length(coef(m)))
+  loglik <- sapply(models, function(m) m$loglik)
+  aic <- sapply(models, AIC)
+  bic <- sapply(models, function(m) {
+    if (!is.null(m$nobs)) BIC(m) else NA_real_
+  })
+
+  # Compute delta AIC and weights
+  min_aic <- min(aic)
+  delta_aic <- aic - min_aic
+  aic_weights <- exp(-0.5 * delta_aic) / sum(exp(-0.5 * delta_aic))
+
+  # Create result table
+  result <- data.frame(
+    Model = names,
+    df = df,
+    logLik = loglik,
+    AIC = aic,
+    BIC = bic,
+    dAIC = delta_aic,
+    weight = aic_weights,
+    stringsAsFactors = FALSE
+  )
+
+  # Sort by AIC
+  result <- result[order(result$AIC), ]
+  rownames(result) <- NULL
+
+  class(result) <- c("model_comparison", "data.frame")
+  result
+}
+
+
+#' Print model comparison
+#'
+#' @param x A `model_comparison` object from [compare()].
+#' @param digits Number of digits for rounding.
+#' @param ... Additional arguments (ignored).
+#'
+#' @export
+print.model_comparison <- function(x, digits = 2, ...) {
+  cat("Model Comparison (ranked by AIC)\n\n")
+
+  # Format for printing
+  x_print <- x
+  x_print$logLik <- round(x_print$logLik, digits)
+  x_print$AIC <- round(x_print$AIC, digits)
+  x_print$BIC <- round(x_print$BIC, digits)
+  x_print$dAIC <- round(x_print$dAIC, digits)
+  x_print$weight <- round(x_print$weight, 3)
+
+  print.data.frame(x_print, row.names = FALSE)
+  invisible(x)
+}
+
+
+#' Analysis of variance for femtofit models
+#'
+#' Performs likelihood ratio tests comparing nested models.
+#' When given a single model, reports the log-likelihood and degrees of freedom.
+#' When given multiple models, performs sequential likelihood ratio tests.
+#'
+#' @param object A `femtofit` object.
+#' @param ... Additional `femtofit` objects to compare (must be nested).
+#'
+#' @return An `anova.femtofit` object containing the comparison table.
+#'
+#' @details
+#' Models should be provided in order from simplest (fewest parameters) to
+#' most complex. The likelihood ratio test compares each model to the
+#' previous one.
+#'
+#' @examples
+#' \dontrun{
+#' # Compare nested models
+#' m1 <- fit(function(mu) loglik_normal(mu, 1, x), c(mu = 0))
+#' m2 <- fit(function(mu, sigma) loglik_normal(mu, sigma, x), c(mu = 0, sigma = 1))
+#'
+#' anova(m1, m2)  # LRT comparing m1 vs m2
+#' }
+#'
+#' @seealso \code{\link{compare}} for AIC-based comparison,
+#'   \code{\link{lrt}} for explicit likelihood ratio tests
+#' @export
+anova.femtofit <- function(object, ...) {
+  models <- c(list(object), list(...))
+  n_models <- length(models)
+
+  # Extract statistics
+  df <- sapply(models, function(m) length(coef(m)))
+  loglik <- sapply(models, function(m) m$loglik)
+
+  if (n_models == 1) {
+    # Single model: just report stats
+    result <- data.frame(
+      Df = df,
+      logLik = loglik,
+      stringsAsFactors = FALSE
+    )
+    rownames(result) <- deparse(substitute(object))
+  } else {
+    # Multiple models: compute LRT
+    names <- c(deparse(substitute(object)),
+               sapply(substitute(list(...))[-1], deparse))
+    if (length(names) != n_models) {
+      names <- paste0("Model ", seq_len(n_models))
+    }
+
+    # Ensure models are ordered by df
+    ord <- order(df)
+    models <- models[ord]
+    df <- df[ord]
+    loglik <- loglik[ord]
+    names <- names[ord]
+
+    # Compute differences
+    df_diff <- c(NA, diff(df))
+    loglik_diff <- c(NA, diff(loglik))
+    chisq <- 2 * loglik_diff
+    pval <- pchisq(chisq, df = df_diff, lower.tail = FALSE)
+
+    result <- data.frame(
+      Df = df,
+      logLik = loglik,
+      `Df diff` = df_diff,
+      Chisq = chisq,
+      `Pr(>Chisq)` = pval,
+      check.names = FALSE,
+      stringsAsFactors = FALSE
+    )
+    rownames(result) <- names
+  }
+
+  class(result) <- c("anova.femtofit", "data.frame")
+  attr(result, "heading") <- "Analysis of Deviance Table (Likelihood Ratio Tests)"
+  result
+}
+
+
+#' Print anova table for femtofit
+#'
+#' @param x An `anova.femtofit` object from [anova.femtofit()].
+#' @param digits Number of significant digits for printing.
+#' @param ... Additional arguments (ignored).
+#'
+#' @importFrom stats printCoefmat pchisq
+#' @export
+print.anova.femtofit <- function(x, digits = 4, ...) {
+  cat(attr(x, "heading"), "\n\n")
+
+  # Format for printing
+  x_print <- as.matrix(x)
+  if ("Pr(>Chisq)" %in% colnames(x)) {
+    printCoefmat(x_print, digits = digits, P.values = TRUE,
+                 has.Pvalue = TRUE, na.print = "", cs.ind = 1:2)
+  } else {
+    print.data.frame(x, digits = digits)
+  }
+  invisible(x)
 }

@@ -7,6 +7,25 @@
 NULL
 
 
+# Compute objective value + gradient via reverse-mode AD.
+# Used by gradient-only optimizers to avoid duplicating this pattern.
+ad_gradient <- function(objective_fn, param_values) {
+  params <- lapply(param_values, val)
+  obj <- objective_fn(params)
+  obj_value <- get_data(obj)
+  backward(obj)
+  grad_vec <- sapply(params, grad)
+  list(value = obj_value, gradient = grad_vec)
+}
+
+# Evaluate objective at numeric params (forward pass only, no gradient).
+# Used by line_search() to avoid building the full backward graph.
+eval_objective <- function(objective_fn, param_values) {
+  params <- lapply(param_values, val)
+  get_data(objective_fn(params))
+}
+
+
 #' Gradient ascent/descent optimizer
 #'
 #' Finds the optimum of a function using gradient-based optimization.
@@ -34,7 +53,7 @@ NULL
 #' x <- rexp(100, rate = 2)
 #' loglik <- function(p) loglik_exponential(p[[1]], x)
 #' result <- gradient_ascent(loglik, list(val(1)))
-#' data(result$params[[1]])  # Should be close to 1/mean(x)
+#' get_data(result$params[[1]])  # Should be close to 1/mean(x)
 #' }
 #'
 #' @export
@@ -46,7 +65,7 @@ gradient_ascent <- function(objective_fn, params, lr = 0.01, max_iter = 1000,
   sign <- if (maximize) 1 else -1
 
   # Extract initial values
-  param_values <- sapply(params, data)
+  param_values <- sapply(params, get_data)
 
   converged <- FALSE
   iter <- 0
@@ -54,16 +73,10 @@ gradient_ascent <- function(objective_fn, params, lr = 0.01, max_iter = 1000,
   grad_vec <- rep(NA, n)
 
   for (iter in seq_len(max_iter)) {
-    # Create fresh value objects
-    current_params <- lapply(param_values, val)
-
     # Compute objective and gradients
-    obj <- objective_fn(current_params)
-    obj_value <- data(obj)
-    backward(obj)
-
-    # Extract gradients
-    grad_vec <- sapply(current_params, grad)
+    result <- ad_gradient(objective_fn, param_values)
+    obj_value <- result$value
+    grad_vec <- result$gradient
     grad_norm <- sqrt(sum(grad_vec^2))
 
     # Check convergence
@@ -150,7 +163,7 @@ gradient_descent <- function(objective_fn, params, lr = 0.01, max_iter = 1000,
 #' x <- rnorm(100, mean = 5, sd = 2)
 #' loglik <- function(p) loglik_normal(p[[1]], p[[2]], x)
 #' result <- newton_raphson(loglik, list(val(0), val(1)))
-#' sapply(result$params, data)  # Should be close to c(mean(x), sd(x))
+#' sapply(result$params, get_data)  # Should be close to c(mean(x), sd(x))
 #' }
 #'
 #' @export
@@ -161,7 +174,7 @@ newton_raphson <- function(objective_fn, params, max_iter = 100, tol = 1e-8,
   sign <- if (maximize) 1 else -1
 
   # Extract initial values
-  param_values <- sapply(params, data)
+  param_values <- sapply(params, get_data)
 
   converged <- FALSE
   iter <- 0
@@ -174,7 +187,7 @@ newton_raphson <- function(objective_fn, params, max_iter = 100, tol = 1e-8,
     current_params <- lapply(param_values, val)
 
     # Compute objective, gradient, and Hessian
-    obj_value <- data(objective_fn(current_params))
+    obj_value <- get_data(objective_fn(current_params))
     grad_vec <- gradient(objective_fn, current_params)
     H <- hessian(objective_fn, current_params)
 
@@ -239,13 +252,13 @@ newton_raphson <- function(objective_fn, params, max_iter = 100, tol = 1e-8,
 #' @return Same structure as newton_raphson
 #'
 #' @details
-#' Fisher scoring: θ_{n+1} = θ_n + I(θ_n)⁻¹ S(θ_n)
-#' where I = -E[H] (Fisher information) and S = gradient (score).
+#' Fisher scoring: `theta_{n+1} = theta_n + solve(I(theta_n)) %*% S(theta_n)`
+#' where `I = -E(H)` (Fisher information) and S = gradient (score).
 #'
 #' This implementation uses the observed Hessian as an approximation
 #' to the expected Hessian, making it identical to Newton-Raphson.
 #' For a true Fisher scoring implementation, one would need to compute
-#' E[H] analytically or via Monte Carlo.
+#' `E(H)` analytically or via Monte Carlo.
 #'
 #' @export
 fisher_scoring <- function(loglik_fn, params, max_iter = 100, tol = 1e-8,
@@ -298,7 +311,7 @@ find_mle <- function(loglik_fn, params, method = "newton", ...)
   }
 
   # Extract estimates
-  estimate <- sapply(opt$params, data)
+  estimate <- sapply(opt$params, get_data)
 
   # Compute standard errors from Hessian
   vcov <- tryCatch({
@@ -385,8 +398,7 @@ line_search <- function(objective_fn, param_values, direction, grad,
   n <- length(param_values)
 
   # Current objective value
-  current_params <- lapply(param_values, val)
-  f0_raw <- data(objective_fn(current_params))
+  f0_raw <- eval_objective(objective_fn, param_values)
 
   # For minimization, we want f to decrease
   # For maximization, we want f to increase (or -f to decrease)
@@ -401,8 +413,7 @@ line_search <- function(objective_fn, param_values, direction, grad,
   # Backtracking
   for (i in seq_len(max_iter)) {
     new_values <- param_values + alpha * direction
-    new_params <- lapply(new_values, val)
-    f_new_raw <- data(objective_fn(new_params))
+    f_new_raw <- eval_objective(objective_fn, new_values)
 
     # Handle NaN/Inf
     if (!is.finite(f_new_raw)) {
@@ -462,7 +473,7 @@ line_search <- function(objective_fn, param_values, direction, grad,
 #'   (1 - x)^2 + 100 * (y - x^2)^2
 #' }
 #' result <- bfgs(rosenbrock, list(val(-1), val(-1)))
-#' sapply(result$params, data)  # Should be close to c(1, 1)
+#' sapply(result$params, get_data)  # Should be close to c(1, 1)
 #' }
 #'
 #' @export
@@ -472,18 +483,16 @@ bfgs <- function(objective_fn, params, max_iter = 1000, tol = 1e-6,
   n <- length(params)
 
   # Initialize
-  param_values <- sapply(params, data)
+  param_values <- sapply(params, get_data)
   B <- diag(n)  # Initial inverse Hessian approximation (identity)
 
   converged <- FALSE
   iter <- 0
 
   # Get initial gradient
-  current_params <- lapply(param_values, val)
-  obj <- objective_fn(current_params)
-  obj_value <- data(obj)
-  backward(obj)
-  grad_vec <- sapply(current_params, grad)
+  result <- ad_gradient(objective_fn, param_values)
+  obj_value <- result$value
+  grad_vec <- result$gradient
   grad_norm <- sqrt(sum(grad_vec^2))
 
   for (iter in seq_len(max_iter)) {
@@ -509,11 +518,9 @@ bfgs <- function(objective_fn, params, max_iter = 1000, tol = 1e-6,
     new_values <- param_values + s
 
     # Compute new gradient
-    new_params <- lapply(new_values, val)
-    obj <- objective_fn(new_params)
-    obj_value <- data(obj)
-    backward(obj)
-    new_grad <- sapply(new_params, grad)
+    result <- ad_gradient(objective_fn, new_values)
+    obj_value <- result$value
+    new_grad <- result$gradient
 
     # BFGS update: y should reflect curvature in the descent direction
     # For maximization, we're doing gradient ascent, so flip y
@@ -590,7 +597,7 @@ lbfgs <- function(objective_fn, params, m = 10, max_iter = 1000, tol = 1e-6,
   n <- length(params)
 
   # Initialize
-  param_values <- sapply(params, data)
+  param_values <- sapply(params, get_data)
 
   # Storage for correction pairs
   s_list <- list()  # Parameter differences
@@ -601,11 +608,9 @@ lbfgs <- function(objective_fn, params, m = 10, max_iter = 1000, tol = 1e-6,
   iter <- 0
 
   # Get initial gradient
-  current_params <- lapply(param_values, val)
-  obj <- objective_fn(current_params)
-  obj_value <- data(obj)
-  backward(obj)
-  grad_vec <- sapply(current_params, grad)
+  result <- ad_gradient(objective_fn, param_values)
+  obj_value <- result$value
+  grad_vec <- result$gradient
   grad_norm <- sqrt(sum(grad_vec^2))
 
   for (iter in seq_len(max_iter)) {
@@ -657,11 +662,9 @@ lbfgs <- function(objective_fn, params, m = 10, max_iter = 1000, tol = 1e-6,
     new_values <- param_values + s
 
     # Compute new gradient
-    new_params <- lapply(new_values, val)
-    obj <- objective_fn(new_params)
-    obj_value <- data(obj)
-    backward(obj)
-    new_grad <- sapply(new_params, grad)
+    result <- ad_gradient(objective_fn, new_values)
+    obj_value <- result$value
+    new_grad <- result$gradient
 
     # Store correction pair
     # For maximization, we need to store curvature for the negative objective

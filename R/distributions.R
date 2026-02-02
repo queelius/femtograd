@@ -118,7 +118,7 @@ loglik_poisson <- function(lambda, x)
 #' Binomial distribution log-likelihood
 #'
 #' Computes the log-likelihood for binomial observations.
-#' L(p|x,n) = Σ[xᵢ*log(p) + (nᵢ-xᵢ)*log(1-p) + log(C(nᵢ,xᵢ))]
+#' `L(p|x,n) = sum(x*log(p) + (n-x)*log(1-p) + log(C(n,x)))`
 #'
 #' @param p Success probability (value object), must be in (0,1)
 #' @param x Integer vector of successes
@@ -151,7 +151,7 @@ loglik_binomial <- function(p, x, size)
 #' Bernoulli distribution log-likelihood
 #'
 #' Special case of binomial with size=1.
-#' L(p|x) = Σ[xᵢ*log(p) + (1-xᵢ)*log(1-p)]
+#' `L(p|x) = sum(x*log(p) + (1-x)*log(1-p))`
 #'
 #' @param p Success probability (value object), must be in (0,1)
 #' @param x Binary vector (0 or 1)
@@ -179,8 +179,8 @@ loglik_bernoulli <- function(p, x)
 #' @return A value object representing the log-likelihood
 #'
 #' @details
-#' The gamma distribution is parameterized with shape α and rate β,
-#' where E[X] = α/β and Var[X] = α/β².
+#' The gamma distribution is parameterized with shape alpha and rate beta,
+#' where `E(X) = alpha/beta` and `Var(X) = alpha/beta^2`.
 #'
 #' @export
 loglik_gamma <- function(shape, rate, x)
@@ -197,8 +197,7 @@ loglik_gamma <- function(shape, rate, x)
 #' Beta distribution log-likelihood
 #'
 #' Computes the log-likelihood for i.i.d. beta observations.
-#' L(α,β|x) = n*[log(Γ(α+β)) - log(Γ(α)) - log(Γ(β))] +
-#'            (α-1)*Σlog(xᵢ) + (β-1)*Σlog(1-xᵢ)
+#' `L(a,b|x) = n*(lgamma(a+b) - lgamma(a) - lgamma(b)) + (a-1)*sum(log(x)) + (b-1)*sum(log(1-x))`
 #'
 #' @param alpha Shape parameter α (value object), must be positive
 #' @param beta Shape parameter β (value object), must be positive
@@ -221,7 +220,7 @@ loglik_beta <- function(alpha, beta, x)
 #' Negative binomial log-likelihood
 #'
 #' Computes the log-likelihood for negative binomial (failures until r successes).
-#' L(r,p|x) = Σ[log(C(xᵢ+r-1, xᵢ)) + r*log(p) + xᵢ*log(1-p)]
+#' `L(r,p|x) = sum(lchoose(x+r-1, x) + r*log(p) + x*log(1-p))`
 #'
 #' @param r Number of successes parameter (value object or fixed positive)
 #' @param p Success probability (value object), must be in (0,1)
@@ -237,7 +236,7 @@ loglik_negbinom <- function(r, p, x)
 
   # Binomial coefficient term: log(C(x+r-1, x)) = lgamma(x+r) - lgamma(x+1) - lgamma(r)
   if (is_value(r)) {
-    binom_term <- sum(lgamma(x + data(r))) - sum(lgamma(x + 1)) - lgamma(r) * n
+    binom_term <- sum(lgamma(x + get_data(r))) - sum(lgamma(x + 1)) - lgamma(r) * n
   } else {
     binom_term <- sum(lgamma(x + r)) - sum(lgamma(x + 1)) - lgamma(r) * n
   }
@@ -249,8 +248,8 @@ loglik_negbinom <- function(r, p, x)
 #' Logistic regression log-likelihood (binary)
 #'
 #' Computes the log-likelihood for binary logistic regression.
-#' L(β|X,y) = Σ[yᵢ*log(pᵢ) + (1-yᵢ)*log(1-pᵢ)]
-#' where pᵢ = sigmoid(Xᵢ·β)
+#' `L(beta|X,y) = sum(y*log(p) + (1-y)*log(1-p))`
+#' where `p = sigmoid(X %*% beta)`
 #'
 #' @param beta Coefficient vector (list of value objects)
 #' @param X Design matrix (n x p numeric matrix)

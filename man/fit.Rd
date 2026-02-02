@@ -4,7 +4,13 @@
 \alias{fit}
 \title{Fit a model via maximum likelihood}
 \usage{
-fit(loglik, params, method = c("bfgs", "lbfgs", "newton", "gradient"), ...)
+fit(
+  loglik,
+  params,
+  method = c("bfgs", "lbfgs", "newton", "gradient"),
+  predict_fn = NULL,
+  ...
+)
 }
 \arguments{
 \item{loglik}{A log-likelihood function. Can be specified in two ways:
@@ -18,6 +24,11 @@ The function should return a scalar value object.}
 e.g., \code{c(mu = 0, sigma = 1)}.}
 
 \item{method}{Optimization method: "bfgs" (default), "lbfgs", "newton", or "gradient".}
+
+\item{predict_fn}{Optional prediction function. Should take arguments
+\verb{(params, newdata)} where \code{params} is a named list of parameter values
+and \code{newdata} is the new data for prediction. If provided, enables
+use of \code{predict()} on the fitted model.}
 
 \item{...}{Additional arguments passed to the optimizer.}
 }

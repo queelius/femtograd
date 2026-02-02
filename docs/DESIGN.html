@@ -16,8 +16,17 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/architecture.html">Architecture of an AD Engine</a></li>
+    <li><a class="dropdown-item" href="articles/computational-graphs.html">How Automatic Differentiation Works</a></li>
+    <li><a class="dropdown-item" href="articles/getting-started.html">Getting Started with femtograd</a></li>
+    <li><a class="dropdown-item" href="articles/inference.html">Statistical Inference with femtograd</a></li>
+    <li><a class="dropdown-item" href="articles/survival-analysis.html">Survival Analysis from Scratch</a></li>
+  </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/queelius/femtograd/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -27,7 +36,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>femtograd Design Decisions</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/queelius/femtograd/blob/HEAD/DESIGN.md" class="external-link"><code>DESIGN.md</code></a></small>
     </div>
 
 <div id="femtograd-design-decisions" class="section level1">
@@ -43,9 +52,9 @@
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/val.html">val</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">z</span> <span class="op">&lt;-</span> <span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>  <span class="co"># scalar val + vector</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/data.html">data</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>    <span class="co"># scalar</span></span>
-<span><span class="fu"><a href="reference/data.html">data</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>    <span class="co"># vector</span></span>
-<span><span class="fu"><a href="reference/data.html">data</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span>    <span class="co"># vector (from broadcasting)</span></span>
+<span><span class="fu"><a href="reference/get_data.html">get_data</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>    <span class="co"># scalar</span></span>
+<span><span class="fu"><a href="reference/get_data.html">get_data</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>    <span class="co"># vector</span></span>
+<span><span class="fu"><a href="reference/get_data.html">get_data</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span>    <span class="co"># vector (from broadcasting)</span></span>
 <span><span class="fu"><a href="reference/grad.html">grad</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>    <span class="co"># scalar or vector, depending on computation graph</span></span></code></pre></div>
 <p>This unpredictability made the API difficult to use correctly. Users couldn’t know whether <code><a href="reference/grad.html">grad()</a></code> would return a scalar, vector, or something else without tracing through the entire computation.</p>
 </div>
@@ -56,7 +65,7 @@
 <li>Column vectors are n×1 matrices</li>
 <li>Row vectors are 1×n matrices</li>
 <li>Matrices are m×n matrices</li>
-</ul><p>This means: - <code><a href="reference/data.html">data()</a></code> always returns a matrix - <code><a href="reference/grad.html">grad()</a></code> always returns a matrix (same dimensions as the value) - <code><a href="reference/hessian.html">hessian()</a></code> always returns a matrix (p×p for p parameters)</p>
+</ul><p>This means: - <code><a href="reference/get_data.html">get_data()</a></code> always returns a matrix - <code><a href="reference/grad.html">grad()</a></code> always returns a matrix (same dimensions as the value) - <code><a href="reference/hessian.html">hessian()</a></code> always returns a matrix (p×p for p parameters)</p>
 </div>
 <div class="section level3">
 <h3 id="why-matrices-instead-of-tensors">Why Matrices Instead of Tensors?<a class="anchor" aria-label="anchor" href="#why-matrices-instead-of-tensors"></a></h3>
@@ -121,16 +130,16 @@
 <code class="sourceCode R"><span><span class="fu"><a href="reference/val.html">val</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span>           <span class="co"># becomes 1×1 matrix</span></span>
 <span><span class="fu"><a href="reference/val.html">val</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span>  <span class="co"># becomes 3×1 column vector</span></span></code></pre></div>
 <p>This preserves a simple API while maintaining internal consistency.</p>
-<p><strong>Smart dropping</strong>: By default, <code><a href="reference/data.html">data()</a></code> and <code><a href="reference/grad.html">grad()</a></code> return scalars for 1×1 matrices (using <code>drop=TRUE</code>). This means most scalar operations work naturally:</p>
+<p><strong>Smart dropping</strong>: By default, <code><a href="reference/get_data.html">get_data()</a></code> and <code><a href="reference/grad.html">grad()</a></code> return scalars for 1×1 matrices (using <code>drop=TRUE</code>). This means most scalar operations work naturally:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/val.html">val</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">^</span><span class="fl">2</span></span>
 <span><span class="fu"><a href="reference/backward.html">backward</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/data.html">data</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>   <span class="co"># Returns 9 (scalar), not matrix(9, 1, 1)</span></span>
+<span><span class="fu"><a href="reference/get_data.html">get_data</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>   <span class="co"># Returns 9 (scalar), not matrix(9, 1, 1)</span></span>
 <span><span class="fu"><a href="reference/grad.html">grad</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>   <span class="co"># Returns 6 (scalar)</span></span></code></pre></div>
 <p>For explicit matrix returns, use <code>drop=FALSE</code>:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/data.html">data</a></span><span class="op">(</span><span class="va">x</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>  <span class="co"># Returns 1×1 matrix</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/get_data.html">get_data</a></span><span class="op">(</span><span class="va">x</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>  <span class="co"># Returns 1×1 matrix</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="broadcasting">Broadcasting<a class="anchor" aria-label="anchor" href="#broadcasting"></a></h3>

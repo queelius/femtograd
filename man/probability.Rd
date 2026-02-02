@@ -36,7 +36,7 @@ For optimization:
 # Parameter that must be in (0, 1)
 logit_p <- val(2)
 p <- probability(logit_p)  # sigmoid(2) ≈ 0.88
-data(p)
+get_data(p)
 }
 
 }

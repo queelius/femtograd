@@ -9,7 +9,7 @@ test_that("positive() transforms to positive values", {
   # With value objects
   x <- val(-1)
   y <- positive(x)
-  expect_equal(data(y), exp(-1))
+  expect_equal(get_data(y), exp(-1))
 
   # Gradient flows correctly
   backward(y)
@@ -27,7 +27,7 @@ test_that("probability() transforms to (0, 1)", {
   # With value objects
   x <- val(2)
   p <- probability(x)
-  expect_equal(data(p), sigmoid(2))
+  expect_equal(get_data(p), sigmoid(2))
 
   # Gradient flows correctly
   backward(p)
@@ -49,7 +49,7 @@ test_that("bounded() transforms to (lower, upper)", {
   # With value objects
   x <- val(0)
   y <- bounded(x, 2, 8)
-  expect_equal(data(y), 5)  # 2 + 6 * 0.5
+  expect_equal(get_data(y), 5)  # 2 + 6 * 0.5
 
   # Gradient flows correctly
   backward(y)
@@ -70,7 +70,7 @@ test_that("lower_bounded() transforms to (lower, inf)", {
   # With value objects
   x <- val(1)
   y <- lower_bounded(x, 3)
-  expect_equal(data(y), 3 + exp(1))
+  expect_equal(get_data(y), 3 + exp(1))
 
   backward(y)
   expect_equal(grad(x), exp(1), tolerance = 1e-10)
@@ -88,7 +88,7 @@ test_that("upper_bounded() transforms to (-inf, upper)", {
   # With value objects
   x <- val(0)
   y <- upper_bounded(x, 7)
-  expect_equal(data(y), 6)  # 7 - 1
+  expect_equal(get_data(y), 6)  # 7 - 1
 
   backward(y)
   # d/dx (upper - exp(x)) = -exp(x)

@@ -6,6 +6,11 @@
 \usage{
 \method{sum}{dual}(..., na.rm = FALSE)
 }
+\arguments{
+\item{...}{Dual numbers or numeric values to sum.}
+
+\item{na.rm}{Logical; should missing values be removed?}
+}
 \description{
 Sum for dual numbers
 }

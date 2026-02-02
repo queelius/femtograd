@@ -17,7 +17,8 @@ femtofit(
   converged = TRUE,
   iterations = NA_integer_,
   nobs = NULL,
-  call = NULL
+  call = NULL,
+  predict_fn = NULL
 )
 
 # S3 method for class 'femtofit'
@@ -82,6 +83,10 @@ print(x, ...)
 - call:
 
   The original function call (optional).
+
+- predict_fn:
+
+  Optional prediction function (optional).
 
 - object:
 

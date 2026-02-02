@@ -14,11 +14,20 @@ Description: Provides automatic differentiation via reverse-mode AD (backpropaga
     profile likelihood, bootstrap inference, and model diagnostics.
     Designed for pedagogy and modern statistics rather than large-scale ML.
 License: GPL (>= 3)
+URL: https://queelius.github.io/femtograd/,
+    https://github.com/queelius/femtograd,
+    https://queelius.r-universe.dev/femtograd
+BugReports: https://github.com/queelius/femtograd/issues
+X-schema.org-keywords: automatic-differentiation, backpropagation, maximum-likelihood,
+    hessian, statistics, computational-graph, inference, pedagogy
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Imports:
     R6
 Suggests:
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
 Config/testthat/edition: 3

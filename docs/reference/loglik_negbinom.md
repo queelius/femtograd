@@ -1,7 +1,7 @@
 # Negative binomial log-likelihood
 
 Computes the log-likelihood for negative binomial (failures until r
-successes). L(r,p\|x) = Σ
+successes). `L(r,p|x) = sum(lchoose(x+r-1, x) + r*log(p) + x*log(1-p))`
 
 ## Usage
 

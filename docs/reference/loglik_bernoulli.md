@@ -1,7 +1,7 @@
 # Bernoulli distribution log-likelihood
 
-Special case of binomial with size=1. L(p\|x) = Σxᵢ\*log(p) +
-(1-xᵢ)\*log(1-p)
+Special case of binomial with size=1.
+`L(p|x) = sum(x*log(p) + (1-x)*log(1-p))`
 
 ## Usage
 

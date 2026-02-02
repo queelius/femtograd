@@ -56,7 +56,7 @@ This is exact but can be slow for many parameters.
 x <- rnorm(100, mean = 5, sd = 2)
 loglik <- function(p) loglik_normal(p[[1]], p[[2]], x)
 result <- newton_raphson(loglik, list(val(0), val(1)))
-sapply(result$params, data)  # Should be close to c(mean(x), sd(x))
+sapply(result$params, get_data)  # Should be close to c(mean(x), sd(x))
 }
 
 }

@@ -8,6 +8,8 @@
 }
 \arguments{
 \item{x}{A value object}
+
+\item{...}{Additional arguments (ignored).}
 }
 \value{
 A new value object representing log(x)

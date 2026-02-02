@@ -16,5 +16,5 @@ A value object representing the log-likelihood
 }
 \description{
 Special case of binomial with size=1.
-L(p|x) = Σ\link{xᵢ*log(p) + (1-xᵢ)*log(1-p)}
+\code{L(p|x) = sum(x*log(p) + (1-x)*log(1-p))}
 }

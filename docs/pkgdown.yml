@@ -1,8 +1,13 @@
 pandoc: 3.1.3
 pkgdown: 2.2.0
 pkgdown_sha: ~
-articles: {}
-last_built: 2026-01-04T15:20Z
+articles:
+  architecture: architecture.html
+  computational-graphs: computational-graphs.html
+  getting-started: getting-started.html
+  inference: inference.html
+  survival-analysis: survival-analysis.html
+last_built: 2026-02-02T10:08Z
 urls:
   reference: https://queelius.github.io/femtograd/reference
   article: https://queelius.github.io/femtograd/articles

@@ -125,8 +125,8 @@ test_that("forward-mode with value objects works", {
   two <- dual$new(val(2), val(0))
   result <- x^two
 
-  expect_equal(data(primal(result)), 9)
-  expect_equal(data(tangent(result)), 6)
+  expect_equal(get_data(primal(result)), 9)
+  expect_equal(get_data(tangent(result)), 6)
 })
 
 test_that("dual operations work with vectors (issue: && with vectors)", {
@@ -201,10 +201,10 @@ test_that("dual tanh with value primal works", {
 
   result <- tanh(x)
 
-  expect_equal(data(primal(result)), tanh(0.5), tolerance = 1e-10)
+  expect_equal(get_data(primal(result)), tanh(0.5), tolerance = 1e-10)
   # tangent = (1 - tanh^2(x)) * tangent_in
   expected_tangent <- 1 - tanh(0.5)^2
-  expect_equal(data(tangent(result)), expected_tangent, tolerance = 1e-10)
+  expect_equal(get_data(tangent(result)), expected_tangent, tolerance = 1e-10)
 })
 
 test_that("dual abs with value primal works", {
@@ -214,9 +214,9 @@ test_that("dual abs with value primal works", {
 
   result <- abs(x)
 
-  expect_equal(data(primal(result)), 3)
+  expect_equal(get_data(primal(result)), 3)
   # tangent = sign(x) * tangent_in = -1
-  expect_equal(data(tangent(result)), -1)
+  expect_equal(get_data(tangent(result)), -1)
 })
 
 test_that("dual digamma with value primal works", {
@@ -226,9 +226,9 @@ test_that("dual digamma with value primal works", {
 
   result <- digamma(x)
 
-  expect_equal(data(primal(result)), digamma(2), tolerance = 1e-10)
+  expect_equal(get_data(primal(result)), digamma(2), tolerance = 1e-10)
   # tangent = trigamma(x) * tangent_in
-  expect_equal(data(tangent(result)), trigamma(2), tolerance = 1e-10)
+  expect_equal(get_data(tangent(result)), trigamma(2), tolerance = 1e-10)
 })
 
 test_that("dual log1p with value primal works", {
@@ -238,9 +238,9 @@ test_that("dual log1p with value primal works", {
 
   result <- log1p(x)
 
-  expect_equal(data(primal(result)), log1p(0.5), tolerance = 1e-10)
+  expect_equal(get_data(primal(result)), log1p(0.5), tolerance = 1e-10)
   # tangent = 1/(1+x) * tangent_in
-  expect_equal(data(tangent(result)), 1 / 1.5, tolerance = 1e-10)
+  expect_equal(get_data(tangent(result)), 1 / 1.5, tolerance = 1e-10)
 })
 
 test_that("dual sigmoid with value primal works", {
@@ -250,9 +250,9 @@ test_that("dual sigmoid with value primal works", {
 
   result <- sigmoid(x)
 
-  expect_equal(data(primal(result)), 0.5, tolerance = 1e-10)
+  expect_equal(get_data(primal(result)), 0.5, tolerance = 1e-10)
   # tangent = s * (1-s) * tangent_in = 0.25
-  expect_equal(data(tangent(result)), 0.25, tolerance = 1e-10)
+  expect_equal(get_data(tangent(result)), 0.25, tolerance = 1e-10)
 })
 
 test_that("dual relu with value primal works", {
@@ -262,14 +262,14 @@ test_that("dual relu with value primal works", {
   x <- dual$new(x_primal, x_tangent)
 
   result <- relu(x)
-  expect_equal(data(primal(result)), 3)
-  expect_equal(data(tangent(result)), 1)
+  expect_equal(get_data(primal(result)), 3)
+  expect_equal(get_data(tangent(result)), 1)
 
   # Negative input
   x_primal <- val(-3)
   x <- dual$new(x_primal, x_tangent)
   result <- relu(x)
-  expect_equal(data(primal(result)), 0)
+  expect_equal(get_data(primal(result)), 0)
   expect_equal(tangent(result), 0)
 })
 
@@ -280,10 +280,10 @@ test_that("dual softplus with value primal works", {
 
   result <- softplus(x)
 
-  expect_equal(data(primal(result)), log1p(exp(1)), tolerance = 1e-10)
+  expect_equal(get_data(primal(result)), log1p(exp(1)), tolerance = 1e-10)
   # tangent = sigmoid(x) * tangent_in
   s <- 1 / (1 + exp(-1))
-  expect_equal(data(tangent(result)), s, tolerance = 1e-10)
+  expect_equal(get_data(tangent(result)), s, tolerance = 1e-10)
 })
 
 test_that("dual logit with value primal works", {
@@ -293,9 +293,9 @@ test_that("dual logit with value primal works", {
 
   result <- logit(x)
 
-  expect_equal(data(primal(result)), log(0.3 / 0.7), tolerance = 1e-10)
+  expect_equal(get_data(primal(result)), log(0.3 / 0.7), tolerance = 1e-10)
   # tangent = 1/(x*(1-x)) * tangent_in
-  expect_equal(data(tangent(result)), 1 / (0.3 * 0.7), tolerance = 1e-10)
+  expect_equal(get_data(tangent(result)), 1 / (0.3 * 0.7), tolerance = 1e-10)
 })
 
 test_that("print.dual works", {

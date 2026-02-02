@@ -4,33 +4,33 @@ test_that("basic arithmetic operations work", {
 
   # Addition
   z <- x + y
-  expect_equal(data(z), 5)
+  expect_equal(get_data(z), 5)
 
   # Multiplication
   z <- x * y
-  expect_equal(data(z), 6)
+  expect_equal(get_data(z), 6)
 
   # Subtraction
   z <- y - x
-  expect_equal(data(z), 1)
+  expect_equal(get_data(z), 1)
 
   # Division
   z <- y / x
-  expect_equal(data(z), 1.5)
+  expect_equal(get_data(z), 1.5)
 
   # Power
   z <- x ^ val(3)
-  expect_equal(data(z), 8)
+  expect_equal(get_data(z), 8)
 })
 
 test_that("mixed value-scalar operations work", {
   x <- val(5)
 
-  expect_equal(data(x + 3), 8)
-  expect_equal(data(x - 2), 3)
-  expect_equal(data(x * 2), 10)
-  expect_equal(data(x / 2), 2.5)
-  expect_equal(data(x ^ 2), 25)
+  expect_equal(get_data(x + 3), 8)
+  expect_equal(get_data(x - 2), 3)
+  expect_equal(get_data(x * 2), 10)
+  expect_equal(get_data(x / 2), 2.5)
+  expect_equal(get_data(x ^ 2), 25)
 })
 
 test_that("scalar-value operations work (scalar first)", {
@@ -39,11 +39,11 @@ test_that("scalar-value operations work (scalar first)", {
   x <- val(3)
 
   # All these should work with scalar as first operand
-  expect_equal(data(2 + x), 5)
-  expect_equal(data(10 - x), 7)
-  expect_equal(data(4 * x), 12)
-  expect_equal(data(6 / x), 2)
-  expect_equal(data(2 ^ x), 8)
+  expect_equal(get_data(2 + x), 5)
+  expect_equal(get_data(10 - x), 7)
+  expect_equal(get_data(4 * x), 12)
+  expect_equal(get_data(6 / x), 2)
+  expect_equal(get_data(2 ^ x), 8)
 
   # Check gradients propagate correctly
   y <- val(2)
@@ -55,7 +55,7 @@ test_that("scalar-value operations work (scalar first)", {
   # Vector divided by value
   y <- val(2)
   result <- c(2, 4, 6) / y
-  expect_equal(as.vector(data(result)), c(1, 2, 3))
+  expect_equal(as.vector(get_data(result)), c(1, 2, 3))
 })
 
 test_that("power with value exponent has correct gradient", {
@@ -64,7 +64,7 @@ test_that("power with value exponent has correct gradient", {
   e <- val(3)
   z <- b^e
 
-  expect_equal(data(z), 8)
+  expect_equal(get_data(z), 8)
 
   backward(z)
   # d/db = e * b^(e-1) = 3 * 4 = 12
@@ -75,7 +75,7 @@ test_that("power with value exponent has correct gradient", {
 
 test_that("sum.value with empty input returns zero", {
   result <- sum.value()
-  expect_equal(data(result), 0)
+  expect_equal(get_data(result), 0)
 })
 
 test_that("sum.value handles mixed scalars and values", {
@@ -83,7 +83,7 @@ test_that("sum.value handles mixed scalars and values", {
   y <- val(3)
   result <- sum(x, 5, y, 10)
 
-  expect_equal(data(result), 20)
+  expect_equal(get_data(result), 20)
 
   backward(result)
   expect_equal(grad(x), 1)
@@ -93,14 +93,14 @@ test_that("sum.value handles mixed scalars and values", {
 test_that("mean.value returns input for single value", {
   x <- val(5)
   result <- mean(x)
-  expect_equal(data(result), 5)
+  expect_equal(get_data(result), 5)
 })
 
 test_that("mean.value with list of values works", {
   values <- list(val(2), val(4), val(6))
   result <- mean.value(values)
 
-  expect_equal(data(result), 4)
+  expect_equal(get_data(result), 4)
 
   backward(result)
   # Each input gets gradient 1/n = 1/3
@@ -112,7 +112,7 @@ test_that("mean.value with list of values works", {
 test_that("unary negation works", {
   x <- val(5)
   z <- -x
-  expect_equal(data(z), -5)
+  expect_equal(get_data(z), -5)
 
   backward(z)
   expect_equal(grad(x), -1)
@@ -121,7 +121,7 @@ test_that("unary negation works", {
 test_that("absolute value works", {
   x <- val(-3)
   z <- abs(x)
-  expect_equal(data(z), 3)
+  expect_equal(get_data(z), 3)
 
   backward(z)
   expect_equal(grad(x), -1)  # d/dx abs(x) = sign(x) = -1 for x < 0
@@ -129,7 +129,7 @@ test_that("absolute value works", {
   # Positive value
   x <- val(4)
   z <- abs(x)
-  expect_equal(data(z), 4)
+  expect_equal(get_data(z), 4)
 
   backward(z)
   expect_equal(grad(x), 1)  # d/dx abs(x) = sign(x) = 1 for x > 0
@@ -140,39 +140,39 @@ test_that("transcendental functions work", {
 
   # Natural log
   z <- log(x)
-  expect_equal(data(z), log(2))
+  expect_equal(get_data(z), log(2))
 
   # Exponential
   z <- exp(x)
-  expect_equal(data(z), exp(2))
+  expect_equal(get_data(z), exp(2))
 
   # Square root
   z <- sqrt(x)
-  expect_equal(data(z), sqrt(2))
+  expect_equal(get_data(z), sqrt(2))
 
   # Tanh
   z <- tanh(x)
-  expect_equal(data(z), tanh(2))
+  expect_equal(get_data(z), tanh(2))
 })
 
 test_that("activation functions work", {
   # Sigmoid
   x <- val(0)
   z <- sigmoid(x)
-  expect_equal(data(z), 0.5)
+  expect_equal(get_data(z), 0.5)
 
   x <- val(-10)
   z <- sigmoid(x)
-  expect_lt(data(z), 0.01)
+  expect_lt(get_data(z), 0.01)
 
   # ReLU
   x <- val(5)
   z <- relu(x)
-  expect_equal(data(z), 5)
+  expect_equal(get_data(z), 5)
 
   x <- val(-3)
   z <- relu(x)
-  expect_equal(data(z), 0)
+  expect_equal(get_data(z), 0)
 })
 
 test_that("sum works with value objects", {
@@ -181,7 +181,7 @@ test_that("sum works with value objects", {
   z <- val(3)
 
   s <- sum(x, y, z)
-  expect_equal(data(s), 6)
+  expect_equal(get_data(s), 6)
 
   backward(s)
   expect_equal(grad(x), 1)
@@ -198,7 +198,7 @@ test_that("mean works with value objects", {
   # Use sum and divide for mean functionality
   s <- sum(x, y, z)
   m <- s / 3
-  expect_equal(data(m), 4)
+  expect_equal(get_data(m), 4)
 
   backward(m)
   expect_equal(grad(x), 1/3)
@@ -227,7 +227,7 @@ test_that("gradient computation works for complex expressions", {
   x <- val(3)
   y <- val(4)
   z <- x * y + x^2
-  expect_equal(data(z), 12 + 9)
+  expect_equal(get_data(z), 12 + 9)
 
   backward(z)
   expect_equal(grad(x), 4 + 6)  # df/dx = y + 2x = 4 + 6 = 10

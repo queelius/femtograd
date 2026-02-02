@@ -4,15 +4,17 @@
 \alias{print.value}
 \title{Print value object and its computational graph}
 \usage{
-\method{print}{value}(v, depth = Inf, indent = "  ", ...)
+\method{print}{value}(x, depth = Inf, indent = "  ", ...)
 }
 \arguments{
-\item{v}{A value object}
+\item{x}{A value object}
 
 \item{depth}{Integer indicates depth (dfs) to recurse down the graph}
 
 \item{indent}{A character string specifying the indentation for each level in
 the computational graph (default: "  ")}
+
+\item{...}{Additional arguments (ignored).}
 }
 \description{
 Print value object and its computational graph

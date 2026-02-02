@@ -17,5 +17,5 @@ A numeric vector of standard errors
 }
 \description{
 Extracts standard errors from the Hessian of a log-likelihood.
-SE(θ̂ᵢ) = sqrt(\link{I(θ̂)⁻¹}ᵢᵢ) = sqrt(\link{-H⁻¹}ᵢᵢ)
+\code{SE(theta_i) = sqrt(diag(solve(I(theta))))} where \code{I = -H}.
 }

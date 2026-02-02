@@ -58,7 +58,7 @@ rosenbrock <- function(p) {
   (1 - x)^2 + 100 * (y - x^2)^2
 }
 result <- bfgs(rosenbrock, list(val(-1), val(-1)))
-sapply(result$params, data)  # Should be close to c(1, 1)
+sapply(result$params, get_data)  # Should be close to c(1, 1)
 }
 
 }

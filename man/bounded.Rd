@@ -33,7 +33,7 @@ This maps (-∞, ∞) to (a, b) smoothly.
 # Parameter in (0, 10)
 raw <- val(0)
 param <- bounded(raw, 0, 10)  # sigmoid(0) * 10 = 5
-data(param)
+get_data(param)
 
 # Correlation parameter in (-1, 1)
 raw_rho <- val(1)

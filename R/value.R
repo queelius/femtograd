@@ -10,7 +10,7 @@
 #' - Row vectors are 1 x n matrices
 #' - Matrices are m x n matrices
 #'
-#' This ensures consistent behavior for data(), grad(), and hessian().
+#' This ensures consistent behavior for get_data(), grad(), and hessian().
 #'
 #' @field data Numeric matrix containing the value
 #' @field grad Gradient matrix (same dimensions as data), initially zeros
@@ -146,24 +146,47 @@ backward <- function(e, ...)
 #' computational graph with automatic differentiation. Initializes the gradient
 #' of the output node to a matrix of ones (same shape as data).
 #'
-#' @param x A value object for which the backward pass should be performed
+#' @param e A value object for which the backward pass should be performed
 #' @param ... pass additional arguments
 #' @export
-backward.value <- function(x, ...)
+backward.value <- function(e, ...)
 {
-  topo <- topological_sort(x)
+  topo <- topological_sort(e)
   # Initialize gradient to matrix of ones (same shape as data)
-  x$grad <- matrix(1, nrow = nrow(x$data), ncol = ncol(x$data))
+  e$grad <- matrix(1, nrow = nrow(e$data), ncol = ncol(e$data))
   for (v in rev(topo))
     v$backward_fn()
 }
 
+#' Reset gradients to zero
+#'
+#' Resets the gradient of a value object (and all its ancestors in the
+#' computational graph) to zero. This is useful when reusing parameters
+#' across multiple optimization steps.
+#'
+#' @param e A value object or list of value objects
+#' @return Invisibly returns the input (for chaining)
+#'
+#' @details
+#' After calling `backward()`, gradients accumulate in the computational graph.
+#' Before computing new gradients, you should reset them with `zero_grad()`.
+#'
+#' @examples
+#' x <- val(3)
+#' y <- x^2
+#' backward(y)
+#' grad(x)      # 6
+#' zero_grad(y)
+#' grad(x)      # 0
+#'
+#' @seealso \code{\link{backward}}, \code{\link{grad}}
 #' @export
 zero_grad <- function(e)
 {
   UseMethod("zero_grad")
 }
 
+#' @rdname zero_grad
 #' @export
 zero_grad.value <- function(e)
 {
@@ -173,37 +196,49 @@ zero_grad.value <- function(e)
       reset_grad(child)
   }
   reset_grad(e)
+  invisible(e)
+}
+
+#' @rdname zero_grad
+#' @export
+zero_grad.list <- function(e)
+{
+  for (item in e) {
+    zero_grad(item)
+  }
+  invisible(e)
 }
 
 #' Print value object and its computational graph
 #'
-#' @param v A value object
+#' @param x A value object
 #' @param depth Integer indicates depth (dfs) to recurse down the graph
 #' @param indent A character string specifying the indentation for each level in
 #' the computational graph (default: "  ")
+#' @param ... Additional arguments (ignored).
 #'
 #' @export
-print.value <- function(v, depth = Inf, indent = "  ", ...)
+print.value <- function(x, depth = Inf, indent = "  ", ...)
 {
-  print_helper <- function(x, offset, depth)
+  print_helper <- function(node, offset, depth)
   {
-    label_str <- if (nchar(x$label) > 0) paste0("'", x$label, "' ") else ""
-    dims <- paste0(nrow(x$data), "x", ncol(x$data))
-    if (nrow(x$data) == 1 && ncol(x$data) == 1) {
+    label_str <- if (nchar(node$label) > 0) paste0("'", node$label, "' ") else ""
+    dims <- paste0(nrow(node$data), "x", ncol(node$data))
+    if (nrow(node$data) == 1 && ncol(node$data) == 1) {
       # Scalar display
-      cat(offset, "value(", label_str, "data =", x$data[1,1],
-          ", grad =", x$grad[1,1], ")\n", sep = "")
+      cat(offset, "value(", label_str, "data =", node$data[1,1],
+          ", grad =", node$grad[1,1], ")\n", sep = "")
     } else {
       # Matrix display
       cat(offset, "value(", label_str, dims, " matrix)\n", sep = "")
     }
     if (depth > 0)
     {
-      for (child in x$prev)
+      for (child in node$prev)
         print_helper(child, paste0(offset, indent), depth - 1)
     }
   }
-  print_helper(v, "", depth)
+  print_helper(x, "", depth)
 }
 
 #' Check if an object is of class value
@@ -217,28 +252,34 @@ print.value <- function(v, depth = Inf, indent = "  ", ...)
 is_value <- function(x) inherits(x, "value")
 
 
-#' Retrieve the data stored by an object.
+#' Retrieve the data stored by an object
+#'
+#' Generic function to extract the numeric data from a differentiable
+#' object. For value objects, returns the underlying matrix. For plain
+#' numeric inputs, converts to matrix representation.
 #'
 #' @param x An object to retrieve the value or data from
 #' @param ... additional arguments to pass
 #'
-#' @return The data matrix of the value object
+#' @return The data as scalar (if 1x1 and drop=TRUE) or matrix
+#'
+#' @examples
+#' x <- val(5)
+#' get_data(x)          # Returns 5 (scalar)
+#' get_data(x, drop = FALSE)  # Returns 1x1 matrix
+#'
+#' @name get_data
 #' @export
-data <- function(x, ...)
+get_data <- function(x, ...)
 {
-  UseMethod("data")
+  UseMethod("get_data")
 }
 
-#' Retrieve the data matrix from a value object
-#'
-#' @param x A value object
+#' @rdname get_data
 #' @param drop If TRUE (default) and result is 1x1, return scalar.
 #'   Set to FALSE to always return a matrix.
-#' @param ... additional arguments to pass
-#'
-#' @return The data as scalar (if 1x1 and drop=TRUE) or matrix
 #' @export
-data.value <- function(x, drop = TRUE, ...)
+get_data.value <- function(x, drop = TRUE, ...)
 {
   if (drop && nrow(x$data) == 1 && ncol(x$data) == 1) {
     return(x$data[1, 1])
@@ -246,14 +287,9 @@ data.value <- function(x, drop = TRUE, ...)
   x$data
 }
 
-#' Default implementation for retrieving the data from a differentiable object
-#'
-#' @param x A non-value object
-#' @param ... pass additional arguments
-#'
-#' @return The original object converted to matrix
+#' @rdname get_data
 #' @export
-data.default <- function(x, ...)
+get_data.default <- function(x, ...)
 {
   as_matrix(x)
 }
@@ -272,25 +308,28 @@ data.default <- function(x, ...)
 #' @examples
 #' \dontrun{
 #' x <- val(5)
-#' data(x) <- 10
-#' data(x)  # Returns 1x1 matrix containing 10
+#' get_data(x) <- 10
+#' get_data(x)  # Returns 10
 #' }
 #'
+#' @name get_data
 #' @export
-`data<-` <- function(x, value)
+`get_data<-` <- function(x, value)
 {
-  UseMethod("data<-")
+  UseMethod("get_data<-")
 }
 
+#' @rdname get_data
 #' @export
-`data<-.value` <- function(x, value)
+`get_data<-.value` <- function(x, value)
 {
   x$data <- as_matrix(value)
   invisible(x)
 }
 
+#' @rdname get_data
 #' @export
-`data<-.default` <- function(x, value)
+`get_data<-.default` <- function(x, value)
 {
   as_matrix(value)
 }
@@ -342,16 +381,17 @@ grad.default <- function(x, ...)
 #' Default implementation does not propagate gradients. For instance, if we
 #' have a constant, then the partial of the constant is not meaningful.
 #'
-#' @param e A value object for which the backward pass should be performed
+#' @param e An object for which the backward pass should be performed
 #' @param ... pass additional arguments
 #'
 #' @export
-backward.default <- function(x, ...)
+backward.default <- function(e, ...)
 {
 }
 
+#' @rdname zero_grad
 #' @export
 zero_grad.default <- function(e)
 {
-
+  invisible(e)
 }

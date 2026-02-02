@@ -340,3 +340,250 @@ test_that("fit() produces reasonable standard errors", {
   # True value should be within 2 SEs of estimate (most of the time)
   expect_true(abs(coef(result)["mu"] - true_mu) < 2.5 * se(result)["mu"])
 })
+
+
+# --- predict.femtofit tests ---
+
+test_that("predict() works with simple example", {
+  set.seed(42)
+  x <- rnorm(100, mean = 5, sd = 2)
+
+  # Simple normal MLE with prediction function
+  result <- fit(
+    function(mu, log_sigma) loglik_normal_logsig(mu, log_sigma, x),
+    params = c(mu = 0, log_sigma = 0),
+    predict_fn = function(params, newdata) {
+      # For normal distribution, "prediction" is just the mean
+      rep(params$mu, length(newdata))
+    }
+  )
+
+  # Predict for new data indices
+  preds <- predict(result, newdata = 1:5)
+
+  expect_type(preds, "double")
+  expect_length(preds, 5)
+
+  # All predictions should equal the estimated mean
+  expect_equal(preds, rep(coef(result)["mu"], 5), ignore_attr = TRUE)
+})
+
+
+test_that("predict() errors without predict_fn", {
+  set.seed(42)
+  x <- rexp(50, rate = 2)
+
+  result <- fit(
+    function(rate) loglik_exponential(rate, x),
+    params = c(rate = 1)
+    # No predict_fn provided
+  )
+
+  expect_error(
+    predict(result, newdata = 1:5),
+    "No prediction function available"
+  )
+})
+
+
+test_that("predict() passes additional arguments to predict_fn", {
+  set.seed(42)
+  x <- rnorm(100, mean = 5, sd = 2)
+
+  result <- fit(
+    function(mu, log_sigma) loglik_normal_logsig(mu, log_sigma, x),
+    params = c(mu = 0, log_sigma = 0),
+    predict_fn = function(params, newdata, type = "mean") {
+      if (type == "mean") {
+        return(rep(params$mu, length(newdata)))
+      } else if (type == "variance") {
+        return(rep(exp(params$log_sigma)^2, length(newdata)))
+      }
+    }
+  )
+
+  # Default type (mean)
+  preds1 <- predict(result, newdata = c(1, 2))
+  expect_length(preds1, 2)
+
+  # Custom type (variance)
+  preds2 <- predict(result, newdata = c(1, 2), type = "variance")
+  expect_length(preds2, 2)
+  expect_false(identical(preds1, preds2))
+})
+
+
+test_that("predict_fn is stored in femtofit object", {
+  set.seed(42)
+  x <- rnorm(50, mean = 3, sd = 1)
+
+  my_predict <- function(params, newdata) params$mu
+
+  result <- fit(
+    function(mu, log_sigma) loglik_normal_logsig(mu, log_sigma, x),
+    params = c(mu = 0, log_sigma = 0),
+    predict_fn = my_predict
+  )
+
+  expect_false(is.null(result$predict_fn))
+  expect_true(is.function(result$predict_fn))
+})
+
+
+# --- Model comparison tests ---
+
+test_that("compare() works with multiple models", {
+  set.seed(42)
+  x <- rnorm(100, mean = 5, sd = 2)
+
+  # Fit two models with different complexity
+  m1 <- fit(
+    function(mu) loglik_normal(mu, 2, x),  # Fixed sigma
+    params = c(mu = 0)
+  )
+
+  m2 <- fit(
+    function(mu, log_sigma) loglik_normal_logsig(mu, log_sigma, x),
+    params = c(mu = 0, log_sigma = 0)
+  )
+
+  # Compare models
+  comp <- compare(m1, m2)
+
+  expect_s3_class(comp, "model_comparison")
+  expect_s3_class(comp, "data.frame")
+  expect_equal(nrow(comp), 2)
+  expect_true("AIC" %in% names(comp))
+  expect_true("dAIC" %in% names(comp))
+  expect_true("weight" %in% names(comp))
+
+  # Best model (lowest AIC) should have dAIC = 0
+  expect_equal(comp$dAIC[1], 0)
+
+  # Weights should sum to 1
+  expect_equal(sum(comp$weight), 1)
+})
+
+
+test_that("compare() accepts custom names", {
+  set.seed(42)
+  x <- rexp(50, rate = 2)
+
+  # Use log-reparameterization to avoid NaN when optimizer tries negative rates
+  m1 <- fit(function(log_rate) loglik_exponential(exp(log_rate), x), c(log_rate = 0))
+  m2 <- fit(function(log_rate) loglik_exponential(exp(log_rate), x), c(log_rate = log(2)))
+
+  comp <- compare(m1, m2, names = c("Init 1", "Init 2"))
+
+  expect_true("Init 1" %in% comp$Model)
+  expect_true("Init 2" %in% comp$Model)
+})
+
+
+test_that("compare() orders by AIC", {
+  set.seed(42)
+  x <- rnorm(100, mean = 5, sd = 2)
+
+  # m2 has more parameters, likely higher AIC
+  m1 <- fit(
+    function(mu) loglik_normal(mu, 2, x),
+    params = c(mu = 0)
+  )
+
+  m2 <- fit(
+    function(mu, log_sigma) loglik_normal_logsig(mu, log_sigma, x),
+    params = c(mu = 0, log_sigma = 0)
+  )
+
+  comp <- compare(m1, m2)
+
+  # Should be sorted by AIC
+  expect_true(comp$AIC[1] <= comp$AIC[2])
+})
+
+
+test_that("compare() errors with no models", {
+  expect_error(compare(), "At least one model")
+})
+
+
+test_that("compare() errors with non-femtofit objects", {
+  expect_error(compare(lm(1:10 ~ 1)), "femtofit objects")
+})
+
+
+test_that("anova.femtofit() works with single model", {
+  set.seed(42)
+  x <- rnorm(50, mean = 3, sd = 1)
+
+  result <- fit(
+    function(mu, log_sigma) loglik_normal_logsig(mu, log_sigma, x),
+    params = c(mu = 0, log_sigma = 0)
+  )
+
+  aov <- anova(result)
+
+  expect_s3_class(aov, "anova.femtofit")
+  expect_equal(nrow(aov), 1)
+  expect_true("Df" %in% names(aov))
+  expect_true("logLik" %in% names(aov))
+})
+
+
+test_that("anova.femtofit() performs LRT with multiple models", {
+  set.seed(42)
+  x <- rnorm(100, mean = 5, sd = 2)
+
+  # Nested models
+  m1 <- fit(
+    function(mu) loglik_normal(mu, 2, x),
+    params = c(mu = 0)
+  )
+
+  m2 <- fit(
+    function(mu, log_sigma) loglik_normal_logsig(mu, log_sigma, x),
+    params = c(mu = 0, log_sigma = 0)
+  )
+
+  aov <- anova(m1, m2)
+
+  expect_s3_class(aov, "anova.femtofit")
+  expect_equal(nrow(aov), 2)
+  expect_true("Chisq" %in% names(aov))
+  expect_true("Pr(>Chisq)" %in% names(aov))
+
+  # First model should have NA for comparison stats
+  expect_true(is.na(aov$Chisq[1]))
+
+  # Chi-sq should be positive (more complex model has higher LL)
+  expect_true(aov$Chisq[2] > 0 || is.na(aov$Chisq[2]))
+})
+
+
+test_that("print.model_comparison works", {
+  set.seed(42)
+  x <- rexp(50, rate = 2)
+
+  # Use log-reparameterization to avoid NaN when optimizer tries negative rates
+  m1 <- fit(function(log_rate) loglik_exponential(exp(log_rate), x), c(log_rate = 0))
+  m2 <- fit(function(log_rate) loglik_exponential(exp(log_rate), x), c(log_rate = log(2)))
+
+  comp <- compare(m1, m2)
+
+  expect_output(print(comp), "Model Comparison")
+  expect_output(print(comp), "AIC")
+})
+
+
+test_that("print.anova.femtofit works", {
+  set.seed(42)
+  x <- rnorm(100, mean = 5, sd = 2)
+
+  m1 <- fit(function(mu) loglik_normal(mu, 2, x), c(mu = 0))
+  m2 <- fit(function(mu, log_sigma) loglik_normal_logsig(mu, log_sigma, x),
+            c(mu = 0, log_sigma = 0))
+
+  aov <- anova(m1, m2)
+
+  expect_output(print(aov), "Analysis of Deviance")
+})

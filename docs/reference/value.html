@@ -18,8 +18,17 @@ value R6 class"></head><body>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/architecture.html">Architecture of an AD Engine</a></li>
+    <li><a class="dropdown-item" href="../articles/computational-graphs.html">How Automatic Differentiation Works</a></li>
+    <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started with femtograd</a></li>
+    <li><a class="dropdown-item" href="../articles/inference.html">Statistical Inference with femtograd</a></li>
+    <li><a class="dropdown-item" href="../articles/survival-analysis.html">Survival Analysis from Scratch</a></li>
+  </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/queelius/femtograd/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -29,7 +38,7 @@ value R6 class"></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>value R6 class</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/queelius/femtograd/blob/HEAD/R/value.R" class="external-link"><code>R/value.R</code></a></small>
       <div class="d-none name"><code>value.Rd</code></div>
     </div>
 
@@ -48,7 +57,7 @@ dimensions, a backward function, previous nodes, and an optional label.</p>
 <li><p>Column vectors are n x 1 matrices</p></li>
 <li><p>Row vectors are 1 x n matrices</p></li>
 <li><p>Matrices are m x n matrices</p></li>
-</ul><p>This ensures consistent behavior for data(), grad(), and hessian().</p>
+</ul><p>This ensures consistent behavior for get_data(), grad(), and hessian().</p>
     </div>
     <div class="section level2">
     <h2 id="public-fields">Public fields<a class="anchor" aria-label="anchor" href="#public-fields"></a></h2>

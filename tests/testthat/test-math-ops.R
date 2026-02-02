@@ -1,7 +1,7 @@
 test_that("lgamma works correctly", {
   x <- val(3)
   y <- lgamma(x)
-  expect_equal(data(y), lgamma(3))
+  expect_equal(get_data(y), lgamma(3))
 
   backward(y)
   # d/dx lgamma(x) = digamma(x)
@@ -11,7 +11,7 @@ test_that("lgamma works correctly", {
 test_that("digamma works correctly", {
   x <- val(2)
   y <- digamma(x)
-  expect_equal(data(y), digamma(2))
+  expect_equal(get_data(y), digamma(2))
 
   backward(y)
   # d/dx digamma(x) = trigamma(x)
@@ -21,7 +21,7 @@ test_that("digamma works correctly", {
 test_that("trigamma works correctly", {
   x <- val(2.5)
   y <- trigamma(x)
-  expect_equal(data(y), trigamma(2.5))
+  expect_equal(get_data(y), trigamma(2.5))
 
   backward(y)
   # d/dx trigamma(x) = psigamma(x, 2)
@@ -31,7 +31,7 @@ test_that("trigamma works correctly", {
 test_that("log1p works correctly", {
   x <- val(0.5)
   y <- log1p(x)
-  expect_equal(data(y), log1p(0.5))
+  expect_equal(get_data(y), log1p(0.5))
 
   backward(y)
   # d/dx log(1+x) = 1/(1+x)
@@ -41,7 +41,7 @@ test_that("log1p works correctly", {
 test_that("sin works correctly", {
   x <- val(pi / 4)
   y <- sin(x)
-  expect_equal(data(y), sin(pi / 4))
+  expect_equal(get_data(y), sin(pi / 4))
 
   backward(y)
   # d/dx sin(x) = cos(x)
@@ -51,7 +51,7 @@ test_that("sin works correctly", {
 test_that("cos works correctly", {
   x <- val(pi / 3)
   y <- cos(x)
-  expect_equal(data(y), cos(pi / 3))
+  expect_equal(get_data(y), cos(pi / 3))
 
   backward(y)
   # d/dx cos(x) = -sin(x)
@@ -61,7 +61,7 @@ test_that("cos works correctly", {
 test_that("logit works correctly", {
   x <- val(0.3)
   y <- logit(x)
-  expect_equal(data(y), log(0.3 / 0.7))
+  expect_equal(get_data(y), log(0.3 / 0.7))
 
   backward(y)
   # d/dx logit(x) = 1/(x(1-x))
@@ -71,7 +71,7 @@ test_that("logit works correctly", {
 test_that("softplus works correctly", {
   x <- val(2)
   y <- softplus(x)
-  expect_equal(data(y), log1p(exp(2)))
+  expect_equal(get_data(y), log1p(exp(2)))
 
   backward(y)
   # d/dx softplus(x) = sigmoid(x)

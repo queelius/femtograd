@@ -186,13 +186,18 @@ is_zero_tangent <- function(x)
 }
 
 #' @export
-log.dual <- function(x)
+log.dual <- function(x, base = exp(1))
 {
   a <- primal(x)
   da <- tangent(x)
-  # d/dx log(a) = a'/a
-  primal_result <- log(a)
-  tangent_result <- if (is_zero_tangent(da)) 0 else da / a
+  # d/dx log(a) = a'/a  (for natural log)
+  # d/dx log_b(a) = a'/(a * ln(b))
+  primal_result <- log(a, base = base)
+  if (identical(base, exp(1))) {
+    tangent_result <- if (is_zero_tangent(da)) 0 else da / a
+  } else {
+    tangent_result <- if (is_zero_tangent(da)) 0 else da / (a * log(base))
+  }
   dual_num(primal_result, tangent_result)
 }
 
@@ -373,6 +378,9 @@ print.dual <- function(x, ...)
 }
 
 #' Sum for dual numbers
+#'
+#' @param ... Dual numbers or numeric values to sum.
+#' @param na.rm Logical; should missing values be removed?
 #' @export
 sum.dual <- function(..., na.rm = FALSE)
 {

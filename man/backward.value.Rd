@@ -4,10 +4,10 @@
 \alias{backward.value}
 \title{Backward pass for value objects}
 \usage{
-\method{backward}{value}(x, ...)
+\method{backward}{value}(e, ...)
 }
 \arguments{
-\item{x}{A value object for which the backward pass should be performed}
+\item{e}{A value object for which the backward pass should be performed}
 
 \item{...}{pass additional arguments}
 }

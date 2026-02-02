@@ -21,7 +21,8 @@ femtofit(
   converged = TRUE,
   iterations = NA_integer_,
   nobs = NULL,
-  call = NULL
+  call = NULL,
+  predict_fn = NULL
 )
 
 \method{coef}{femtofit}(object, ...)
@@ -58,6 +59,8 @@ femtofit(
 \item{nobs}{Number of observations (optional).}
 
 \item{call}{The original function call (optional).}
+
+\item{predict_fn}{Optional prediction function (optional).}
 
 \item{object}{A \code{femtofit} object.}
 

@@ -5,6 +5,9 @@
 - [`abs(`*`<value>`*`)`](https://queelius.github.io/femtograd/reference/abs.value.md)
   : Absolute value for value objects
 
+- [`anova(`*`<femtofit>`*`)`](https://queelius.github.io/femtograd/reference/anova.femtofit.md)
+  : Analysis of variance for femtofit models
+
 - [`backward()`](https://queelius.github.io/femtograd/reference/backward.md)
   :
 
@@ -39,6 +42,9 @@
 - [`check_hessian()`](https://queelius.github.io/femtograd/reference/check_hessian.md)
   : Check Hessian properties
 
+- [`compare()`](https://queelius.github.io/femtograd/reference/compare.md)
+  : Compare multiple fitted models
+
 - [`confint(`*`<bootstrap_result>`*`)`](https://queelius.github.io/femtograd/reference/confint.bootstrap_result.md)
   : Confidence intervals from bootstrap
 
@@ -50,19 +56,6 @@
 
 - [`cos(`*`<value>`*`)`](https://queelius.github.io/femtograd/reference/cos.value.md)
   : Cosine function for value objects
-
-- [`` `data<-`() ``](https://queelius.github.io/femtograd/reference/data-set.md)
-  : Set the data of a value object
-
-- [`x`](https://queelius.github.io/femtograd/reference/data.md) :
-  Retrieve the data stored by an object.
-
-- [`data(`*`<default>`*`)`](https://queelius.github.io/femtograd/reference/data.default.md)
-  : Default implementation for retrieving the data from a differentiable
-  object
-
-- [`data(`*`<value>`*`)`](https://queelius.github.io/femtograd/reference/data.value.md)
-  : Retrieve the data matrix from a value object
 
 - [`diagnostics()`](https://queelius.github.io/femtograd/reference/diagnostics.md)
   : Model Diagnostics
@@ -119,6 +112,10 @@
 
 - [`fitting`](https://queelius.github.io/femtograd/reference/fitting.md)
   : Statistical model fitting with automatic differentiation
+
+- [`get_data()`](https://queelius.github.io/femtograd/reference/get_data.md)
+  [`` `get_data<-`() ``](https://queelius.github.io/femtograd/reference/get_data.md)
+  : Retrieve the data stored by an object
 
 - [`grad()`](https://queelius.github.io/femtograd/reference/grad.md) :
 
@@ -264,8 +261,14 @@
 - [`` `^`( ``*`<value>`*`)`](https://queelius.github.io/femtograd/reference/pow-.value.md)
   : Power operation for value objects.
 
+- [`predict(`*`<femtofit>`*`)`](https://queelius.github.io/femtograd/reference/predict.femtofit.md)
+  : Predictions from a fitted model
+
 - [`primal()`](https://queelius.github.io/femtograd/reference/primal.md)
   : Extract primal from dual or return value unchanged
+
+- [`print(`*`<anova.femtofit>`*`)`](https://queelius.github.io/femtograd/reference/print.anova.femtofit.md)
+  : Print anova table for femtofit
 
 - [`print(`*`<bootstrap_result>`*`)`](https://queelius.github.io/femtograd/reference/print.bootstrap_result.md)
   : Print method for bootstrap results
@@ -277,6 +280,9 @@
 
 - [`print(`*`<likelihood_ratio_test>`*`)`](https://queelius.github.io/femtograd/reference/print.likelihood_ratio_test.md)
   : Print method for likelihood ratio test
+
+- [`print(`*`<model_comparison>`*`)`](https://queelius.github.io/femtograd/reference/print.model_comparison.md)
+  : Print model comparison
 
 - [`print(`*`<profile_likelihood>`*`)`](https://queelius.github.io/femtograd/reference/print.profile_likelihood.md)
   : Print method for profile likelihood
@@ -377,3 +383,6 @@
 
 - [`wald_test()`](https://queelius.github.io/femtograd/reference/wald_test.md)
   : Wald Test for Model Parameters
+
+- [`zero_grad()`](https://queelius.github.io/femtograd/reference/zero_grad.md)
+  : Reset gradients to zero

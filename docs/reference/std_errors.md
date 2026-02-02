@@ -1,7 +1,7 @@
 # Compute standard errors from Hessian
 
-Extracts standard errors from the Hessian of a log-likelihood. SE(θ̂ᵢ) =
-sqrt(I(θ̂)⁻¹ᵢᵢ) = sqrt(-H⁻¹ᵢᵢ)
+Extracts standard errors from the Hessian of a log-likelihood.
+`SE(theta_i) = sqrt(diag(solve(I(theta))))` where `I = -H`.
 
 ## Usage
 

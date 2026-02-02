@@ -8,7 +8,7 @@ test_that("gradient_ascent finds maximum of simple quadratic", {
   result <- gradient_ascent(objective, list(val(0)), lr = 0.1, max_iter = 100)
 
   expect_true(result$converged)
-  expect_equal(data(result$params[[1]]), 3, tolerance = 0.01)
+  expect_equal(get_data(result$params[[1]]), 3, tolerance = 0.01)
   expect_equal(result$value, 10, tolerance = 0.01)
 })
 
@@ -22,7 +22,7 @@ test_that("gradient_descent finds minimum of simple quadratic", {
   result <- gradient_descent(objective, list(val(0)), lr = 0.1, max_iter = 100)
 
   expect_true(result$converged)
-  expect_equal(data(result$params[[1]]), 5, tolerance = 0.01)
+  expect_equal(get_data(result$params[[1]]), 5, tolerance = 0.01)
 })
 
 test_that("gradient_ascent finds MLE for exponential", {
@@ -34,7 +34,7 @@ test_that("gradient_ascent finds MLE for exponential", {
 
   result <- gradient_ascent(loglik, list(val(1)), lr = 0.1, max_iter = 500)
 
-  expect_equal(data(result$params[[1]]), true_mle, tolerance = 0.01)
+  expect_equal(get_data(result$params[[1]]), true_mle, tolerance = 0.01)
 })
 
 test_that("newton_raphson converges faster than gradient ascent", {
@@ -47,7 +47,7 @@ test_that("newton_raphson converges faster than gradient ascent", {
   result <- newton_raphson(objective, list(val(0)), max_iter = 10)
 
   expect_true(result$converged)
-  expect_equal(data(result$params[[1]]), 3, tolerance = 1e-6)
+  expect_equal(get_data(result$params[[1]]), 3, tolerance = 1e-6)
   expect_lt(result$iterations, 5)  # Should converge very fast
 })
 
@@ -69,9 +69,9 @@ test_that("newton_raphson finds MLE for normal distribution", {
   )
 
   expect_true(result$converged)
-  expect_equal(data(result$params[[1]]), mean(x), tolerance = 0.01)
+  expect_equal(get_data(result$params[[1]]), mean(x), tolerance = 0.01)
   # Sample SD is MLE for sigma
-  expect_equal(data(result$params[[2]]), sqrt(mean((x - mean(x))^2)), tolerance = 0.1)
+  expect_equal(get_data(result$params[[2]]), sqrt(mean((x - mean(x))^2)), tolerance = 0.1)
 })
 
 test_that("find_mle returns correct structure", {
@@ -146,7 +146,7 @@ test_that("gradient clipping prevents large steps", {
   )
 
   # Should not have exploded to infinity
-  expect_true(is.finite(data(result$params[[1]])))
+  expect_true(is.finite(get_data(result$params[[1]])))
 })
 
 test_that("line_search finds appropriate step size", {
@@ -184,8 +184,8 @@ test_that("bfgs minimizes simple quadratic", {
                  max_iter = 100, tol = 1e-6)
 
   expect_true(result$converged)
-  expect_equal(data(result$params[[1]]), 2, tolerance = 0.01)
-  expect_equal(data(result$params[[2]]), 3, tolerance = 0.01)
+  expect_equal(get_data(result$params[[1]]), 2, tolerance = 0.01)
+  expect_equal(get_data(result$params[[2]]), 3, tolerance = 0.01)
 })
 
 test_that("bfgs maximizes log-likelihood", {
@@ -200,7 +200,7 @@ test_that("bfgs maximizes log-likelihood", {
                  max_iter = 100, tol = 1e-6)
 
   expect_true(result$converged)
-  expect_equal(data(result$params[[1]]), mle, tolerance = 0.01)
+  expect_equal(get_data(result$params[[1]]), mle, tolerance = 0.01)
 })
 
 test_that("lbfgs minimizes simple quadratic", {
@@ -214,8 +214,8 @@ test_that("lbfgs minimizes simple quadratic", {
                   m = 5, max_iter = 100, tol = 1e-6)
 
   expect_true(result$converged)
-  expect_equal(data(result$params[[1]]), 2, tolerance = 0.01)
-  expect_equal(data(result$params[[2]]), 3, tolerance = 0.01)
+  expect_equal(get_data(result$params[[1]]), 2, tolerance = 0.01)
+  expect_equal(get_data(result$params[[2]]), 3, tolerance = 0.01)
 })
 
 test_that("lbfgs is more memory efficient than bfgs", {
@@ -246,5 +246,5 @@ test_that("bfgs handles multivariate normal MLE", {
                  max_iter = 200, tol = 1e-6)
 
   expect_true(result$converged)
-  expect_equal(data(result$params[[1]]), mean(x), tolerance = 0.1)
+  expect_equal(get_data(result$params[[1]]), mean(x), tolerance = 0.1)
 })

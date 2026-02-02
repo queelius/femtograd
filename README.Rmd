@@ -117,15 +117,15 @@ for (i in 1:200)
   zero_grad(loglik)
   backward(loglik)
 
-  data(rate) <- data(rate) + lr * grad_clip(grad(rate))
+  get_data(rate) <- get_data(rate) + lr * grad_clip(grad(rate))
   if (i %% 50 == 0)
-    cat("iteration", i, ", rate =", data(rate), ", drate/dl =", grad(rate), "\n")
+    cat("iteration", i, ", rate =", get_data(rate), ", drate/dl =", grad(rate), "\n")
 }
 ```
 
 Did the gradient ascent method converge to the MLE?
 ```{r}
-(converged <- (abs(mle.rate - data(rate)) < 1e-3))
+(converged <- (abs(mle.rate - get_data(rate)) < 1e-3))
 ```
 
 It's worth pointing out that we did not update `loglik` in the gradient

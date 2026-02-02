@@ -7,7 +7,13 @@ other inference quantities computed automatically via autodiff.
 ## Usage
 
 ``` r
-fit(loglik, params, method = c("bfgs", "lbfgs", "newton", "gradient"), ...)
+fit(
+  loglik,
+  params,
+  method = c("bfgs", "lbfgs", "newton", "gradient"),
+  predict_fn = NULL,
+  ...
+)
 ```
 
 ## Arguments
@@ -32,6 +38,14 @@ fit(loglik, params, method = c("bfgs", "lbfgs", "newton", "gradient"), ...)
 
   Optimization method: "bfgs" (default), "lbfgs", "newton", or
   "gradient".
+
+- predict_fn:
+
+  Optional prediction function. Should take arguments
+  `(params, newdata)` where `params` is a named list of parameter values
+  and `newdata` is the new data for prediction. If provided, enables use
+  of [`predict()`](https://rdrr.io/r/stats/predict.html) on the fitted
+  model.
 
 - ...:
 
