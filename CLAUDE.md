@@ -32,6 +32,7 @@ The package uses a DAG to represent mathematical expressions:
 
 - **value**: R6 class representing nodes. Stores `data` (matrix), `grad` (matrix), `backward_fn`, `prev` (parents)
 - **Operations**: S3 methods for differentiable ops (+, -, *, /, ^, log, exp, sqrt, sin, cos, lgamma, digamma, sigmoid, etc.)
+- **Graph traversal** (`R/util.R`): `topological_sort()` orders nodes for the reverse pass; `backward()` invokes `backward_fn`s in reverse topological order
 
 ### Forward-Mode AD for Hessians (R/dual.R, R/hessian.R)
 
@@ -179,3 +180,10 @@ result <- fit(
 - `test-transforms.R`: Parameter transforms
 - `test-stability.R`: Numerical stability utilities
 - `test-analytical.R`: Known gradients/Hessians (power rule, chain rule, etc.)
+- `test-value.R`: `value` R6 class internals (construction, matrix storage, graph assembly)
+
+## Where to Look for Examples
+
+- **Vignettes** (`vignettes/*.Rmd`) are the canonical worked examples: `getting-started`, `computational-graphs`, `inference`, `survival-analysis`, `architecture`. Read these before inventing new example code.
+- **`DESIGN.md`** documents *why* values are always stored as matrices. Read before changing storage or broadcasting semantics.
+- **`bench/benchmark_vs_dual.R`** compares reverse-mode (femtograd) vs forward-mode (`nabla`) timing. Not part of the test suite.
