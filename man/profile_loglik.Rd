@@ -40,7 +40,14 @@ maximizing over all other parameters at each fixed value.
 The profile log-likelihood for parameter θᵢ is defined as:
 \deqn{pl(\theta_i) = \max_{\theta_{-i}} \ell(\theta_i, \theta_{-i})}
 
-where θ₋ᵢ denotes all parameters except θᵢ.
+where θ₋ᵢ denotes all parameters except θᵢ. For each grid value of θᵢ,
+this re-optimizes over the remaining parameters, warm-started from the
+MLE.
+
+If the \code{femtofit} object was produced by an older version of \code{fit()} that
+did not stash the wrapped objective, a quadratic approximation based on
+the stored Hessian is returned instead and \code{is_quadratic_approx = TRUE}
+is set on the result.
 }
 \examples{
 \dontrun{

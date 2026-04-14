@@ -36,7 +36,14 @@ NULL
 #' The profile log-likelihood for parameter θᵢ is defined as:
 #' \deqn{pl(\theta_i) = \max_{\theta_{-i}} \ell(\theta_i, \theta_{-i})}
 #'
-#' where θ₋ᵢ denotes all parameters except θᵢ.
+#' where θ₋ᵢ denotes all parameters except θᵢ. For each grid value of θᵢ,
+#' this re-optimizes over the remaining parameters, warm-started from the
+#' MLE.
+#'
+#' If the `femtofit` object was produced by an older version of `fit()` that
+#' did not stash the wrapped objective, a quadratic approximation based on
+#' the stored Hessian is returned instead and `is_quadratic_approx = TRUE`
+#' is set on the result.
 #'
 #' @examples
 #' \dontrun{
@@ -84,27 +91,30 @@ profile_loglik <- function(object, parm, values = NULL, n_points = 20,
     values <- seq(mle_val - half_range, mle_val + half_range, length.out = n_points)
   }
 
-  # We need the original loglik function - extract from call if possible
-  # For now, we'll need the user to provide the loglik function
-  # This is a limitation that could be addressed by storing the function
-
-  # Actually, we can reconstruct the problem by using the fit infrastructure
-  # But we need access to the original loglik function...
-
-  # For profile likelihood, we need to re-optimize with one parameter fixed
-  # This requires knowing the original objective. Let's store it in femtofit.
-
-  # For now, emit a warning and use quadratic approximation
-  warning("Full profile likelihood requires storing the original objective. ",
-          "Using quadratic approximation based on Hessian.")
-
-  # Quadratic approximation: ℓ(θ) ≈ ℓ(θ̂) - 0.5 * (θ - θ̂)' H (θ - θ̂)
-  H <- object$hessian
-  profile_ll <- sapply(values, function(v) {
-    diff <- rep(0, length(cf))
-    diff[parm_idx] <- v - mle_val
-    object$loglik + 0.5 * as.numeric(t(diff) %*% H %*% diff)
-  })
+  # If fit() stashed the wrapped loglik, compute actual profile likelihood by
+  # re-optimizing over the nuisance parameters with parm_idx frozen at each
+  # grid value. Otherwise fall back to the quadratic approximation.
+  if (!is.null(object$wrapped_fn) && length(cf) > 1) {
+    profile_ll <- profile_reoptimize(object, parm_idx, values, ...)
+    is_approx <- FALSE
+  } else if (!is.null(object$wrapped_fn) && length(cf) == 1) {
+    # Single-parameter model: profile ll is just ll at each grid value.
+    profile_ll <- sapply(values, function(v) {
+      val_list <- list(val(v))
+      ll_node <- object$wrapped_fn(val_list)
+      get_data(ll_node)
+    })
+    is_approx <- FALSE
+  } else {
+    # Legacy femtofit (no stashed wrapped_fn): quadratic approximation.
+    H <- object$hessian
+    profile_ll <- sapply(values, function(v) {
+      diff <- rep(0, length(cf))
+      diff[parm_idx] <- v - mle_val
+      object$loglik + 0.5 * as.numeric(t(diff) %*% H %*% diff)
+    })
+    is_approx <- TRUE
+  }
 
   structure(
     list(
@@ -114,10 +124,44 @@ profile_loglik <- function(object, parm, values = NULL, n_points = 20,
       mle = mle_val,
       max_loglik = object$loglik,
       se = se_val,
-      is_quadratic_approx = TRUE
+      is_quadratic_approx = is_approx
     ),
     class = "profile_likelihood"
   )
+}
+
+
+#' Re-optimize nuisance parameters with one parameter fixed at a grid of values.
+#'
+#' Internal helper for `profile_loglik`. For each value in `grid`, constructs a
+#' wrapped objective over the nuisance parameters, optimizes via BFGS, and
+#' returns the maximized log-likelihood.
+#'
+#' @keywords internal
+profile_reoptimize <- function(object, parm_idx, grid, ...) {
+  wrapped_fn <- object$wrapped_fn
+  cf <- coef(object)
+  n_par <- length(cf)
+
+  # Warm start nuisance params from the MLE — profile is smooth around MLE.
+  nuisance_start <- as.list(cf[-parm_idx])
+
+  sapply(grid, function(v) {
+    # Objective over nuisance params: insert v at parm_idx, call wrapped_fn.
+    nuisance_obj <- function(nuisance_vals) {
+      full_vals <- vector("list", n_par)
+      full_vals[[parm_idx]] <- val(v)
+      full_vals[-parm_idx] <- nuisance_vals
+      wrapped_fn(full_vals)
+    }
+
+    init_vals <- lapply(nuisance_start, val)
+    opt <- tryCatch(
+      bfgs(nuisance_obj, init_vals, maximize = TRUE, ...),
+      error = function(e) NULL
+    )
+    if (is.null(opt)) NA_real_ else opt$value
+  })
 }
 
 

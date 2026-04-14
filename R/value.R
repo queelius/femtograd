@@ -103,6 +103,31 @@ broadcast_matrices <- function(m1, m2)
   list(m1 = m1, m2 = m2)
 }
 
+#' Accumulate a gradient contribution into a parent node.
+#'
+#' Handles the broadcasting adjoint: if `parent` was a 1x1 scalar broadcast
+#' over a larger output, the incoming gradient must be summed across the
+#' broadcast axes before accumulating. If shapes already match, the gradient
+#' is added directly.
+#'
+#' Used inside the `backward_fn` of every binary op to avoid copy-pasting the
+#' same `if (is_scalar_matrix(...)) sum else direct` dance.
+#'
+#' @param parent A value object whose `$grad` field will be updated in place.
+#' @param grad_delta The gradient contribution (matrix or scalar) to accumulate.
+#' @param sign A multiplier (typically `+1` or `-1`).
+#' @return Invisibly NULL; mutates `parent$grad`.
+#' @keywords internal
+accumulate_grad <- function(parent, grad_delta, sign = 1)
+{
+  if (is_scalar_matrix(parent$data) && !is_scalar_matrix(grad_delta)) {
+    parent$grad <- parent$grad + sign * sum(grad_delta)
+  } else {
+    parent$grad <- parent$grad + sign * grad_delta
+  }
+  invisible(NULL)
+}
+
 #' \code{value} object constructor
 #'
 #' Creates a new value node in the computational graph with automatic

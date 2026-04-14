@@ -26,6 +26,9 @@ NULL
 #' @param params Named numeric vector of initial parameter values,
 #'   e.g., `c(mu = 0, sigma = 1)`.
 #' @param method Optimization method: "bfgs" (default), "lbfgs", "newton", or "gradient".
+#' @param nobs Optional number of observations used in fitting. Setting this
+#'   enables `BIC()` (which needs `nobs`) and is reported by `nobs(result)`.
+#'   If omitted, `BIC()` returns `NA`.
 #' @param predict_fn Optional prediction function. Should take arguments
 #'   `(params, newdata)` where `params` is a named list of parameter values
 #'   and `newdata` is the new data for prediction. If provided, enables
@@ -69,7 +72,7 @@ NULL
 #'
 #' @export
 fit <- function(loglik, params, method = c("bfgs", "lbfgs", "newton", "gradient"),
-                predict_fn = NULL, ...) {
+                nobs = NULL, predict_fn = NULL, ...) {
   method <- match.arg(method)
   call <- match.call()
 
@@ -138,8 +141,10 @@ fit <- function(loglik, params, method = c("bfgs", "lbfgs", "newton", "gradient"
   })
   rownames(vcov_mat) <- colnames(vcov_mat) <- param_names
 
-  # Create femtofit object
-  femtofit(
+  # Create femtofit object. We stash wrapped_fn so that profile_loglik() can
+  # re-optimize with one parameter frozen — i.e. compute actual profile
+  # likelihoods rather than a quadratic approximation.
+  fit_obj <- femtofit(
     coefficients = estimate,
     vcov = vcov_mat,
     loglik = opt$value,
@@ -147,9 +152,13 @@ fit <- function(loglik, params, method = c("bfgs", "lbfgs", "newton", "gradient"
     gradient = opt$gradient,
     converged = opt$converged,
     iterations = opt$iterations,
+    nobs = nobs,
     call = call,
     predict_fn = predict_fn
   )
+  fit_obj$wrapped_fn <- wrapped_fn
+  fit_obj$method <- method
+  fit_obj
 }
 
 

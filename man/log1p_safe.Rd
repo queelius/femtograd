@@ -2,21 +2,19 @@
 % Please edit documentation in R/stability.R
 \name{log1p_safe}
 \alias{log1p_safe}
-\title{Log1p with underflow protection}
+\title{Log1p with underflow protection (deprecated alias for log1p)}
 \usage{
 log1p_safe(x)
 }
 \arguments{
-\item{x}{A value object or numeric}
+\item{x}{A value object, dual, or numeric.}
 }
 \value{
-log(1 + x), accurate even for x near zero
+\code{log1p(x)}.
 }
 \description{
-Computes log(1 + x) with protection for very small x.
-}
-\details{
-R's built-in log1p is already stable, but this version adds
-autodiff support and handles the case where 1 + x might underflow
-to 1 for very small x.
+This is a thin alias for \code{\link[=log1p]{log1p()}}, kept only for backward compatibility.
+\code{log1p()} already has \code{log1p.value} and \code{log1p.dual} methods registered by
+femtograd, so it is numerically stable and autodiff-aware on its own. Use
+\code{log1p()} directly.
 }

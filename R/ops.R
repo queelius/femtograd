@@ -23,17 +23,9 @@
 
   out$backward_fn <- function()
   {
-    # Gradient accumulation with broadcasting reduction
-    if (is_scalar_matrix(e1$data) && !is_scalar_matrix(out$grad)) {
-      e1$grad <- e1$grad + sum(out$grad)
-    } else {
-      e1$grad <- e1$grad + out$grad
-    }
-    if (is_scalar_matrix(e2$data) && !is_scalar_matrix(out$grad)) {
-      e2$grad <- e2$grad + sum(out$grad)
-    } else {
-      e2$grad <- e2$grad + out$grad
-    }
+    # d(e1+e2)/de1 = 1, d(e1+e2)/de2 = 1
+    accumulate_grad(e1, out$grad)
+    accumulate_grad(e2, out$grad)
   }
   out
 }
@@ -62,22 +54,11 @@
   out$backward_fn <- function()
   {
     # d(e1*e2)/de1 = e2, d(e1*e2)/de2 = e1
-    # With broadcasting, need to reduce gradients for scalar operands
-    bc_grad <- broadcast_matrices(e2$data, out$grad)
-    g1 <- bc_grad$m1 * bc_grad$m2
-    if (is_scalar_matrix(e1$data) && !is_scalar_matrix(g1)) {
-      e1$grad <- e1$grad + sum(g1)
-    } else {
-      e1$grad <- e1$grad + g1
-    }
+    bc1 <- broadcast_matrices(e2$data, out$grad)
+    accumulate_grad(e1, bc1$m1 * bc1$m2)
 
-    bc_grad <- broadcast_matrices(e1$data, out$grad)
-    g2 <- bc_grad$m1 * bc_grad$m2
-    if (is_scalar_matrix(e2$data) && !is_scalar_matrix(g2)) {
-      e2$grad <- e2$grad + sum(g2)
-    } else {
-      e2$grad <- e2$grad + g2
-    }
+    bc2 <- broadcast_matrices(e1$data, out$grad)
+    accumulate_grad(e2, bc2$m1 * bc2$m2)
   }
   out
 }
@@ -103,26 +84,17 @@
     out <- value$new(bc$m1^bc$m2, list(b, e))
     out$backward_fn <- function()
     {
-      # d(b^e)/db = e * b^(e-1)
       bc_be <- broadcast_matrices(b$data, e$data)
+
+      # d(b^e)/db = e * b^(e-1)
       db_local <- bc_be$m2 * bc_be$m1^(bc_be$m2 - 1)
-      bc_grad <- broadcast_matrices(db_local, out$grad)
-      g_b <- bc_grad$m1 * bc_grad$m2
-      if (is_scalar_matrix(b$data) && !is_scalar_matrix(g_b)) {
-        b$grad <- b$grad + sum(g_b)
-      } else {
-        b$grad <- b$grad + g_b
-      }
+      bc_g <- broadcast_matrices(db_local, out$grad)
+      accumulate_grad(b, bc_g$m1 * bc_g$m2)
 
       # d(b^e)/de = b^e * log(b)
       de_local <- bc_be$m1^bc_be$m2 * log(bc_be$m1)
-      bc_grad <- broadcast_matrices(de_local, out$grad)
-      g_e <- bc_grad$m1 * bc_grad$m2
-      if (is_scalar_matrix(e$data) && !is_scalar_matrix(g_e)) {
-        e$grad <- e$grad + sum(g_e)
-      } else {
-        e$grad <- e$grad + g_e
-      }
+      bc_g <- broadcast_matrices(de_local, out$grad)
+      accumulate_grad(e, bc_g$m1 * bc_g$m2)
     }
     return(out)
   }
@@ -136,13 +108,8 @@
     {
       bc_be <- broadcast_matrices(b$data, e_mat)
       db_local <- bc_be$m2 * bc_be$m1^(bc_be$m2 - 1)
-      bc_grad <- broadcast_matrices(db_local, out$grad)
-      g_b <- bc_grad$m1 * bc_grad$m2
-      if (is_scalar_matrix(b$data) && !is_scalar_matrix(g_b)) {
-        b$grad <- b$grad + sum(g_b)
-      } else {
-        b$grad <- b$grad + g_b
-      }
+      bc_g <- broadcast_matrices(db_local, out$grad)
+      accumulate_grad(b, bc_g$m1 * bc_g$m2)
     }
     return(out)
   }
@@ -290,23 +257,13 @@ exp.value <- function(x)
 
     # d(x/y)/dx = 1/y
     dx_local <- 1 / bc_xy$m2
-    bc_grad <- broadcast_matrices(dx_local, out$grad)
-    g_x <- bc_grad$m1 * bc_grad$m2
-    if (is_scalar_matrix(x$data) && !is_scalar_matrix(g_x)) {
-      x$grad <- x$grad + sum(g_x)
-    } else {
-      x$grad <- x$grad + g_x
-    }
+    bc_g <- broadcast_matrices(dx_local, out$grad)
+    accumulate_grad(x, bc_g$m1 * bc_g$m2)
 
     # d(x/y)/dy = -x/y^2
     dy_local <- -bc_xy$m1 / (bc_xy$m2^2)
-    bc_grad <- broadcast_matrices(dy_local, out$grad)
-    g_y <- bc_grad$m1 * bc_grad$m2
-    if (is_scalar_matrix(y$data) && !is_scalar_matrix(g_y)) {
-      y$grad <- y$grad + sum(g_y)
-    } else {
-      y$grad <- y$grad + g_y
-    }
+    bc_g <- broadcast_matrices(dy_local, out$grad)
+    accumulate_grad(y, bc_g$m1 * bc_g$m2)
   }
   out
 }
@@ -364,16 +321,9 @@ sqrt.value <- function(x)
 
   out$backward_fn <- function()
   {
-    if (is_scalar_matrix(x$data) && !is_scalar_matrix(out$grad)) {
-      x$grad <- x$grad + sum(out$grad)
-    } else {
-      x$grad <- x$grad + out$grad
-    }
-    if (is_scalar_matrix(y$data) && !is_scalar_matrix(out$grad)) {
-      y$grad <- y$grad - sum(out$grad)
-    } else {
-      y$grad <- y$grad - out$grad
-    }
+    # d(x-y)/dx = 1, d(x-y)/dy = -1
+    accumulate_grad(x, out$grad)
+    accumulate_grad(y, out$grad, sign = -1)
   }
   out
 }

@@ -8,6 +8,7 @@ fit(
   loglik,
   params,
   method = c("bfgs", "lbfgs", "newton", "gradient"),
+  nobs = NULL,
   predict_fn = NULL,
   ...
 )
@@ -24,6 +25,10 @@ The function should return a scalar value object.}
 e.g., \code{c(mu = 0, sigma = 1)}.}
 
 \item{method}{Optimization method: "bfgs" (default), "lbfgs", "newton", or "gradient".}
+
+\item{nobs}{Optional number of observations used in fitting. Setting this
+enables \code{BIC()} (which needs \code{nobs}) and is reported by \code{nobs(result)}.
+If omitted, \code{BIC()} returns \code{NA}.}
 
 \item{predict_fn}{Optional prediction function. Should take arguments
 \verb{(params, newdata)} where \code{params} is a named list of parameter values

@@ -16,10 +16,7 @@ test_that("profile_loglik computes profile for single parameter", {
   )
 
   # Profile mu
-  expect_warning(
-    prof <- profile_loglik(result, "mu"),
-    "quadratic approximation"
-  )
+  prof <- profile_loglik(result, "mu")
 
   expect_s3_class(prof, "profile_likelihood")
   expect_equal(prof$parameter, "mu")
@@ -43,10 +40,7 @@ test_that("profile_loglik works with custom grid", {
 
   # Custom values
   custom_values <- seq(2, 4, by = 0.1)
-  expect_warning(
-    prof <- profile_loglik(result, "mu", values = custom_values),
-    "quadratic"
-  )
+  prof <- profile_loglik(result, "mu", values = custom_values)
 
   expect_equal(prof$values, custom_values)
   expect_equal(length(prof$profile_loglik), length(custom_values))
@@ -62,14 +56,8 @@ test_that("profile_loglik works with parameter index", {
     params = c(mu = 0, log_sigma = 0)
   )
 
-  expect_warning(
-    prof1 <- profile_loglik(result, "mu"),
-    "quadratic"
-  )
-  expect_warning(
-    prof2 <- profile_loglik(result, 1),
-    "quadratic"
-  )
+  prof1 <- profile_loglik(result, "mu")
+  prof2 <- profile_loglik(result, 1)
 
   expect_equal(prof1$parameter, prof2$parameter)
   expect_equal(prof1$values, prof2$values)
@@ -132,10 +120,7 @@ test_that("confint_profile works for single parameter", {
     params = c(mu = 0, log_sigma = 0)
   )
 
-  expect_warning(
-    ci <- confint_profile(result, parm = "mu"),
-    "quadratic"
-  )
+  ci <- confint_profile(result, parm = "mu")
 
   expect_equal(nrow(ci), 1)
   expect_equal(rownames(ci), "mu")
@@ -168,14 +153,10 @@ test_that("print.profile_likelihood works", {
     params = c(mu = 0, log_sigma = 0)
   )
 
-  expect_warning(
-    prof <- profile_loglik(result, "mu"),
-    "quadratic"
-  )
+  prof <- profile_loglik(result, "mu")
 
   expect_output(print(prof), "Profile Likelihood")
   expect_output(print(prof), "Parameter: mu")
-  expect_output(print(prof), "quadratic approximation")
 })
 
 
@@ -188,10 +169,7 @@ test_that("profile likelihood is symmetric for normal likelihood", {
     params = c(mu = 0, log_sigma = 0)
   )
 
-  expect_warning(
-    prof <- profile_loglik(result, "mu", n_points = 21),  # Odd for symmetry
-    "quadratic"
-  )
+  prof <- profile_loglik(result, "mu", n_points = 21)  # Odd for symmetry
 
   # For symmetric grid around MLE, profile should be symmetric
   mle_idx <- which.min(abs(prof$values - prof$mle))

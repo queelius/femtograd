@@ -112,6 +112,13 @@ lrt <- function(null_model, alt_model, df = NULL) {
 
   # Compute LRT statistic
   stat <- -2 * (null_ll - alt_ll)
+  if (stat < 0) {
+    warning("LRT statistic is negative (alt_ll < null_ll). Either the ",
+            "alternative is not a superset of the null, or one of the ",
+            "optimizations failed to converge. Check model order and ",
+            "convergence diagnostics.",
+            call. = FALSE)
+  }
   p.value <- pchisq(stat, df = df, lower.tail = FALSE)
 
   structure(

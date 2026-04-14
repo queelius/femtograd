@@ -153,8 +153,11 @@ softmax.default <- function(x)
 #'
 #' @details
 #' This is useful when computing log-likelihoods where probabilities
-#' might numerically become zero. The gradient is computed as if
-#' the clamping didn't happen (straight-through estimator) when x > eps.
+#' might numerically become zero. Where `x > eps`, the gradient is the true
+#' `1/x`. Where the clamp triggered (`x <= eps`), the gradient is zeroed out
+#' rather than returning the explosive `1/eps` value — propagating a huge
+#' gradient from a region where the primal is known to be wrong would
+#' actively mislead the optimizer.
 #'
 #' @export
 log_safe <- function(x, eps = .Machine$double.eps)
@@ -165,14 +168,12 @@ log_safe <- function(x, eps = .Machine$double.eps)
 #' @export
 log_safe.value <- function(x, eps = .Machine$double.eps)
 {
-  # Clamp data but compute gradient as normal where x > eps
   clamped_data <- pmax(x$data, eps)
   out <- value$new(log(clamped_data), list(x))
   out$backward_fn <- function()
   {
-    # Gradient is 1/x where x > eps, 1/eps where x <= eps
-    safe_x <- pmax(x$data, eps)
-    x$grad <<- x$grad + (1 / safe_x) * out$grad
+    local_grad <- ifelse(x$data > eps, 1 / x$data, 0)
+    x$grad <- x$grad + local_grad * out$grad
   }
   out
 }
@@ -345,43 +346,17 @@ exp_safe.default <- function(x, max_val = 709)
 }
 
 
-#' Log1p with underflow protection
+#' Log1p with underflow protection (deprecated alias for log1p)
 #'
-#' Computes log(1 + x) with protection for very small x.
+#' This is a thin alias for [log1p()], kept only for backward compatibility.
+#' `log1p()` already has `log1p.value` and `log1p.dual` methods registered by
+#' femtograd, so it is numerically stable and autodiff-aware on its own. Use
+#' `log1p()` directly.
 #'
-#' @param x A value object or numeric
-#'
-#' @return log(1 + x), accurate even for x near zero
-#'
-#' @details
-#' R's built-in log1p is already stable, but this version adds
-#' autodiff support and handles the case where 1 + x might underflow
-#' to 1 for very small x.
-#'
+#' @param x A value object, dual, or numeric.
+#' @return `log1p(x)`.
 #' @export
-log1p_safe <- function(x)
-{
-  UseMethod("log1p_safe")
-}
-
-#' @export
-log1p_safe.value <- function(x)
-{
-  # R's log1p is already numerically stable
-  log1p(x)
-}
-
-#' @export
-log1p_safe.numeric <- function(x)
-{
-  log1p(x)
-}
-
-#' @export
-log1p_safe.default <- function(x)
-{
-  log1p(x)
-}
+log1p_safe <- function(x) log1p(x)
 
 
 #' Log-sigmoid (numerically stable)

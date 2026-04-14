@@ -144,7 +144,7 @@ loglik_binomial <- function(p, x, size)
   sum_n_minus_x <- sum(size - x)
   const <- sum(lchoose(size, x))  # binomial coefficients (constant)
 
-  log(p) * sum_x + log(val(1) - p) * sum_n_minus_x + const
+  log(p) * sum_x + log1p(-p) * sum_n_minus_x + const
 }
 
 
@@ -163,7 +163,7 @@ loglik_bernoulli <- function(p, x)
 {
   sum_x <- sum(x)
   n <- length(x)
-  log(p) * sum_x + log(val(1) - p) * (n - sum_x)
+  log(p) * sum_x + log1p(-p) * (n - sum_x)
 }
 
 
@@ -233,15 +233,15 @@ loglik_negbinom <- function(r, p, x)
 {
   n <- length(x)
   sum_x <- sum(x)
+  const_lgamma_x1 <- sum(lgamma(x + 1))
 
-  # Binomial coefficient term: log(C(x+r-1, x)) = lgamma(x+r) - lgamma(x+1) - lgamma(r)
-  if (is_value(r)) {
-    binom_term <- sum(lgamma(x + get_data(r))) - sum(lgamma(x + 1)) - lgamma(r) * n
-  } else {
-    binom_term <- sum(lgamma(x + r)) - sum(lgamma(x + 1)) - lgamma(r) * n
-  }
+  # Binomial coefficient: log(C(x+r-1, x)) = lgamma(x+r) - lgamma(x+1) - lgamma(r).
+  # sum(lgamma(x + r)) dispatches through +.value/+.dual + lgamma.value/lgamma.dual
+  # + sum.value/sum.dual, so gradient w.r.t. r is preserved in all three cases
+  # (numeric, value, dual).
+  binom_term <- sum(lgamma(x + r)) - const_lgamma_x1 - lgamma(r) * n
 
-  binom_term + r * log(p) * n + log(1 - p) * sum_x
+  binom_term + r * log(p) * n + log1p(-p) * sum_x
 }
 
 
@@ -322,56 +322,20 @@ loglik_weibull <- function(shape, scale, x) {
   n <- length(x)
   sum_log_x <- sum(log(x))
 
-  # L = n*log(k) - n*k*log(λ) + (k-1)*Σlog(xᵢ) - Σ(xᵢ/λ)^k
-  # For autodiff, we need to build the expression from parameters
-
-  # First term: n * log(shape)
+  # L = n*log(k) - n*k*log(lambda) + (k-1)*sum(log(x_i)) - sum((x_i/lambda)^k)
   term1 <- log(shape) * n
-
-  # Second term: -n * shape * log(scale)
   term2 <- shape * log(scale) * (-n)
-
-  # Third term: (shape - 1) * sum(log(x))
-  # Need to handle (shape - 1) carefully for autodiff
   term3 <- (shape - 1) * sum_log_x
 
-  # Fourth term: -sum((x/scale)^shape)
-  # This is tricky for autodiff. We need:
-  # -sum(x^shape) / scale^shape = -sum(x^shape) * scale^(-shape)
-  # For stability, use log-space: exp(shape * log(x) - shape * log(scale))
-
-  # Compute -Σ(xᵢ/λ)^k = -Σexp(k*log(xᵢ) - k*log(λ))
-  # = -exp(log(Σexp(k*log(xᵢ) - k*log(λ))))
-  # But sum of exponentials doesn't simplify nicely.
-
-  # Alternative: compute as scalar multiplication
-  # -Σ(xᵢ/λ)^k where shape is a value object
-  # If shape is constant, we could precompute x^shape
-  # But for full autodiff, we need to handle this differently
-
-  # For practical cases, if scale is the main parameter:
   if (is_value(shape) || is_dual(shape)) {
-    # Use differentiable form
-    # Compute sum of (x/scale)^shape = sum(exp(shape * log(x/scale)))
-    # = sum(exp(shape * (log(x) - log(scale))))
-    # = sum(exp(shape * log(x) - shape * log(scale)))
-    # We sum over i: exp(shape * log(x[i]) - shape * log(scale))
-
-    # This is expensive but necessary for full differentiability
+    # Build sum_i (x_i/scale)^shape = sum_i exp(shape * (log(x_i) - log(scale)))
+    # per-observation so the autodiff graph carries through shape.
     log_x <- log(x)
-    # term4 = -sum_i exp(shape * log(x[i]) - shape * log(scale))
-    #       = -sum_i exp(shape * (log(x[i]) - log(scale)))
-
-    # Build as a sum over observations
-    exp_terms <- lapply(log_x, function(lxi) {
-      exp(shape * (lxi - log(scale)))
-    })
-    term4_sum <- Reduce(`+`, exp_terms)
-    term4 <- -term4_sum
+    exp_terms <- lapply(log_x, function(lxi) exp(shape * (lxi - log(scale))))
+    term4 <- -Reduce(`+`, exp_terms)
   } else {
-    # shape is numeric, can precompute
-    x_pow_k <- sum(x^shape)
-    term4 <- -(x_pow_k) * scale^(-shape)
+    # Numeric shape: precompute x^shape outside the graph.
+    term4 <- -sum(x^shape) * scale^(-shape)
   }
 
   term1 + term2 + term3 + term4
