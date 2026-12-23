@@ -194,21 +194,21 @@ mean.value <- function(x, ...)
 }
 
 
-#' Natural logarithm for value objects
+#' Logarithm for value objects
 #'
-#' Element-wise natural logarithm.
+#' Element-wise logarithm, natural by default.
 #'
 #' @param x A value object
-#' @param ... Additional arguments (ignored).
+#' @param base A positive number, the base of the logarithm.
 #'
-#' @return A new value object representing log(x)
+#' @return A new value object representing log(x, base)
 #' @export
-log.value <- function(x, ...)
+log.value <- function(x, base = exp(1))
 {
-  out <- value$new(log(x$data), list(x))
+  out <- value$new(log(x$data, base), list(x))
   out$backward_fn <- function()
   {
-    x$grad <- x$grad + (1 / x$data) * out$grad
+    x$grad <- x$grad + (1 / (x$data * log(base))) * out$grad
   }
   out
 }

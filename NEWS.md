@@ -1,3 +1,12 @@
+# femtograd (development version)
+
+- `log(x, base)` ignored `base` for `value` objects and returned the natural
+  logarithm and its gradient. The Hessian was already correct, so the two
+  disagreed. Recompute any value, gradient or fit that used a base other than
+  `exp(1)`.
+- The README now says that this is a teaching project, lists the known faults
+  in its statistics layer, and points to nabla and RTMB for real work.
+
 # femtograd 0.3.1
 
 Correctness pass driven by a code review of the v0.3.0 release. No breaking

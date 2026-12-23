@@ -2,6 +2,17 @@
 
 Automatic differentiation for statistical computing in R.
 
+> **This is a teaching project. Do not use it for real inference.** It shows how
+> reverse-mode automatic differentiation works in readable R code. The
+> statistics layer has known faults. `newton_raphson()` and `find_mle()` can
+> stop at a minimum when asked to maximize and still report `converged = TRUE`.
+> `fit()` with its default method can stop with an R error from ordinary
+> starting values. `loglik_weibull()` and `loglik_logistic()` overflow the stack
+> at about 1,000 observations. Use
+> [nabla](https://CRAN.R-project.org/package=nabla) for exact derivatives of
+> small models, and [RTMB](https://CRAN.R-project.org/package=RTMB) for larger
+> models or speed.
+
 `femtograd` provides reverse-mode AD (backpropagation) for first-order gradients and forward-over-reverse AD for Hessian computation. Designed for **pedagogy and modern statistics** rather than large-scale ML.
 
 ## Features
