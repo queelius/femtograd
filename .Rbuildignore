@@ -13,3 +13,4 @@
 ^\.zenodo\.json$
 ^CITATION\.cff$
 ^bench$
+^\.github$
