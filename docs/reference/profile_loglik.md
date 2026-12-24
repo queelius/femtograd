@@ -68,7 +68,15 @@ A `profile_likelihood` object containing:
 The profile log-likelihood for parameter θᵢ is defined as:
 \$\$pl(\theta_i) = \max\_{\theta\_{-i}} \ell(\theta_i, \theta\_{-i})\$\$
 
-where θ₋ᵢ denotes all parameters except θᵢ.
+where θ₋ᵢ denotes all parameters except θᵢ. For each grid value of θᵢ,
+this re-optimizes over the remaining parameters, warm-started from the
+MLE.
+
+If the `femtofit` object was produced by an older version of
+[`fit()`](https://queelius.github.io/femtograd/reference/fit.md) that
+did not stash the wrapped objective, a quadratic approximation based on
+the stored Hessian is returned instead and `is_quadratic_approx = TRUE`
+is set on the result.
 
 ## Examples
 

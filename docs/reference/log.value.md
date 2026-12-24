@@ -1,12 +1,12 @@
-# Natural logarithm for value objects
+# Logarithm for value objects
 
-Element-wise natural logarithm.
+Element-wise logarithm, natural by default.
 
 ## Usage
 
 ``` r
 # S3 method for class 'value'
-log(x, ...)
+log(x, base = exp(1))
 ```
 
 ## Arguments
@@ -15,10 +15,10 @@ log(x, ...)
 
   A value object
 
-- ...:
+- base:
 
-  Additional arguments (ignored).
+  A positive number, the base of the logarithm.
 
 ## Value
 
-A new value object representing log(x)
+A new value object representing log(x, base)

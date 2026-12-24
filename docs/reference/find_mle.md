@@ -53,7 +53,8 @@ A list containing:
 
 - converged:
 
-  Convergence indicator
+  Convergence indicator from the optimizer. With `method = "newton"` it
+  is FALSE if the search ended at a minimum or a saddle point
 
 ## Examples
 

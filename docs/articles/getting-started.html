@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">femtograd</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,7 @@
     <li><a class="dropdown-item" href="../articles/survival-analysis.html">Survival Analysis from Scratch</a></li>
   </ul>
 </li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -340,12 +341,12 @@ distributions:</p>
 <span>  <span class="kw">function</span><span class="op">(</span><span class="va">rate</span><span class="op">)</span> <span class="fu"><a href="../reference/loglik_exponential.html">loglik_exponential</a></span><span class="op">(</span><span class="va">rate</span>, <span class="va">waiting_times</span><span class="op">)</span>,</span>
 <span>  params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>rate <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning in log(x$data): NaNs produced</span></span>
-<span><span class="co">#&gt; Warning in log(x$data): NaNs produced</span></span>
-<span><span class="co">#&gt; Warning in log(x$data): NaNs produced</span></span>
-<span><span class="co">#&gt; Warning in log(x$data): NaNs produced</span></span>
-<span><span class="co">#&gt; Warning in log(x$data): NaNs produced</span></span>
-<span><span class="co">#&gt; Warning in log(x$data): NaNs produced</span></span>
+<span><span class="co">#&gt; Warning in as_matrix(data): NaNs produced</span></span>
+<span><span class="co">#&gt; Warning in as_matrix(data): NaNs produced</span></span>
+<span><span class="co">#&gt; Warning in as_matrix(data): NaNs produced</span></span>
+<span><span class="co">#&gt; Warning in as_matrix(data): NaNs produced</span></span>
+<span><span class="co">#&gt; Warning in as_matrix(data): NaNs produced</span></span>
+<span><span class="co">#&gt; Warning in as_matrix(data): NaNs produced</span></span>
 <span></span>
 <span><span class="co"># True rate was 0.5, MLE should be close to 1/mean</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">exp_fit</span><span class="op">)</span></span>

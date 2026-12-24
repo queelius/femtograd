@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">femtograd</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,6 +24,7 @@
     <li><a class="dropdown-item" href="articles/inference.html">Statistical Inference with femtograd</a></li>
     <li><a class="dropdown-item" href="articles/survival-analysis.html">Survival Analysis from Scratch</a></li>
   </ul></li>
+<li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/queelius/femtograd/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
@@ -53,7 +54,7 @@
 <code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/document.html" class="external-link">document</a></span><span class="op">(</span><span class="op">)</span>          <span class="co"># Generate roxygen2 docs</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">test</a></span><span class="op">(</span><span class="op">)</span>              <span class="co"># Run all tests</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">test</a></span><span class="op">(</span>filter<span class="op">=</span><span class="st">"ops"</span><span class="op">)</span>  <span class="co"># Run single test file</span></span>
-<span><span class="fu">covr</span><span class="fu">::</span><span class="fu"><a href="http://covr.r-lib.org/reference/package_coverage.html" class="external-link">package_coverage</a></span><span class="op">(</span><span class="op">)</span>      <span class="co"># Check test coverage</span></span>
+<span><span class="fu">covr</span><span class="fu">::</span><span class="fu"><a href="https://covr.r-lib.org/reference/package_coverage.html" class="external-link">package_coverage</a></span><span class="op">(</span><span class="op">)</span>      <span class="co"># Check test coverage</span></span>
 <span><span class="fu">pkgdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">build_site</a></span><span class="op">(</span><span class="op">)</span>         <span class="co"># Build documentation site</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -65,6 +66,8 @@
 <strong>value</strong>: R6 class representing nodes. Stores <code>data</code> (matrix), <code>grad</code> (matrix), <code>backward_fn</code>, <code>prev</code> (parents)</li>
 <li>
 <strong>Operations</strong>: S3 methods for differentiable ops (+, -, *, /, ^, log, exp, sqrt, sin, cos, lgamma, digamma, sigmoid, etc.)</li>
+<li>
+<strong>Graph traversal</strong> (<code>R/util.R</code>): <code><a href="reference/topological_sort.html">topological_sort()</a></code> orders nodes for the reverse pass; <code><a href="reference/backward.html">backward()</a></code> invokes <code>backward_fn</code>s in reverse topological order</li>
 </ul></div>
 <div class="section level3">
 <h3 id="forward-mode-ad-for-hessians-rdualr-rhessianr">Forward-Mode AD for Hessians (R/dual.R, R/hessian.R)<a class="anchor" aria-label="anchor" href="#forward-mode-ad-for-hessians-rdualr-rhessianr"></a></h3>
@@ -249,6 +252,17 @@
 <code>test-stability.R</code>: Numerical stability utilities</li>
 <li>
 <code>test-analytical.R</code>: Known gradients/Hessians (power rule, chain rule, etc.)</li>
+<li>
+<code>test-value.R</code>: <code>value</code> R6 class internals (construction, matrix storage, graph assembly)</li>
+</ul></div>
+<div class="section level2">
+<h2 id="where-to-look-for-examples">Where to Look for Examples<a class="anchor" aria-label="anchor" href="#where-to-look-for-examples"></a></h2>
+<ul><li>
+<strong>Vignettes</strong> (<code>vignettes/*.Rmd</code>) are the canonical worked examples: <code>getting-started</code>, <code>computational-graphs</code>, <code>inference</code>, <code>survival-analysis</code>, <code>architecture</code>. Read these before inventing new example code.</li>
+<li>
+<strong><code>DESIGN.md</code></strong> documents <em>why</em> values are always stored as matrices. Read before changing storage or broadcasting semantics.</li>
+<li>
+<strong><code>bench/benchmark_vs_dual.R</code></strong> compares reverse-mode (femtograd) vs forward-mode (<code>nabla</code>) timing. Not part of the test suite.</li>
 </ul></div>
 </div>
 

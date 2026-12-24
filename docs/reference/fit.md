@@ -11,6 +11,7 @@ fit(
   loglik,
   params,
   method = c("bfgs", "lbfgs", "newton", "gradient"),
+  nobs = NULL,
   predict_fn = NULL,
   ...
 )
@@ -38,6 +39,13 @@ fit(
 
   Optimization method: "bfgs" (default), "lbfgs", "newton", or
   "gradient".
+
+- nobs:
+
+  Optional number of observations used in fitting. Setting this enables
+  [`BIC()`](https://rdrr.io/r/stats/AIC.html) (which needs `nobs`) and
+  is reported by `nobs(result)`. If omitted,
+  [`BIC()`](https://rdrr.io/r/stats/AIC.html) returns `NA`.
 
 - predict_fn:
 

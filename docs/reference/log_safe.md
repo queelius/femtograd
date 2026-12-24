@@ -26,5 +26,8 @@ log(max(x, eps))
 ## Details
 
 This is useful when computing log-likelihoods where probabilities might
-numerically become zero. The gradient is computed as if the clamping
-didn't happen (straight-through estimator) when x \> eps.
+numerically become zero. Where `x > eps`, the gradient is the true
+`1/x`. Where the clamp triggered (`x <= eps`), the gradient is zeroed
+out rather than returning the explosive `1/eps` value — propagating a
+huge gradient from a region where the primal is known to be wrong would
+actively mislead the optimizer.

@@ -178,13 +178,13 @@
   : Backtracking line search (Armijo condition)
 
 - [`log(`*`<value>`*`)`](https://queelius.github.io/femtograd/reference/log.value.md)
-  : Natural logarithm for value objects
+  : Logarithm for value objects
 
 - [`log1p(`*`<value>`*`)`](https://queelius.github.io/femtograd/reference/log1p.value.md)
   : Log(1+x) for value objects
 
 - [`log1p_safe()`](https://queelius.github.io/femtograd/reference/log1p_safe.md)
-  : Log1p with underflow protection
+  : Log1p with underflow protection (deprecated alias for log1p)
 
 - [`log_safe()`](https://queelius.github.io/femtograd/reference/log_safe.md)
   : Safe logarithm (handles zeros)

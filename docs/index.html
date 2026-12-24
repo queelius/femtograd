@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">femtograd</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,7 @@
     <li><a class="dropdown-item" href="articles/survival-analysis.html">Survival Analysis from Scratch</a></li>
   </ul>
 </li>
+<li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -59,6 +60,9 @@
 <div class="page-header"><h1 id="femtograd">femtograd<a class="anchor" aria-label="anchor" href="#femtograd"></a>
 </h1></div>
 <p>Automatic differentiation for statistical computing in R.</p>
+<blockquote>
+<p><strong>This is a teaching project. Do not use it for real inference.</strong> It shows how reverse-mode automatic differentiation works in readable R code. The statistics layer has known faults. <code><a href="reference/newton_raphson.html">newton_raphson()</a></code> and <code><a href="reference/find_mle.html">find_mle()</a></code> can stop at a minimum when asked to maximize. They then report <code>converged = FALSE</code>, so check it. <code><a href="reference/newton_raphson.html">newton_raphson()</a></code> stops with an error when the data cannot identify every parameter. <code><a href="reference/fit.html">fit()</a></code> with its default method can stop with an R error from ordinary starting values. <code><a href="reference/loglik_weibull.html">loglik_weibull()</a></code> and <code><a href="reference/loglik_logistic.html">loglik_logistic()</a></code> overflow the stack at about 1,000 observations. Use <a href="https://CRAN.R-project.org/package=nabla" class="external-link">nabla</a> for exact derivatives of small models, and <a href="https://CRAN.R-project.org/package=RTMB" class="external-link">RTMB</a> for larger models or speed.</p>
+</blockquote>
 <p><code>femtograd</code> provides reverse-mode AD (backpropagation) for first-order gradients and forward-over-reverse AD for Hessian computation. Designed for <strong>pedagogy and modern statistics</strong> rather than large-scale ML.</p>
 <div class="section level2">
 <h2 id="features">Features<a class="anchor" aria-label="anchor" href="#features"></a>
@@ -83,7 +87,8 @@
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Install from r-universe (recommended)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"femtograd"</span>, repos <span class="op">=</span> <span class="st">"https://queelius.r-universe.dev"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"femtograd"</span>, repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://queelius.r-universe.dev"</span>,</span>
+<span>                                        <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Or install from GitHub</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"queelius/femtograd"</span><span class="op">)</span></span></code></pre></div>
@@ -182,10 +187,9 @@
 <div class="section level3">
 <h3 id="statistical-inference">Statistical Inference<a class="anchor" aria-label="anchor" href="#statistical-inference"></a>
 </h3>
+<p>These lines use <code>result</code> from the Quick Start:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/find_mle.html">find_mle</a></span><span class="op">(</span><span class="va">loglik</span>, <span class="va">params</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Standard errors from Fisher information</span></span>
+<code class="sourceCode R"><span><span class="co"># Standard errors from Fisher information</span></span>
 <span><span class="va">result</span><span class="op">$</span><span class="va">se</span></span>
 <span></span>
 <span><span class="co"># Variance-covariance matrix</span></span>
@@ -194,8 +198,8 @@
 <span><span class="co"># Confidence intervals</span></span>
 <span><span class="fu"><a href="reference/confint_mle.html">confint_mle</a></span><span class="op">(</span><span class="va">result</span>, level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Wald test</span></span>
-<span><span class="fu"><a href="reference/wald_test.html">wald_test</a></span><span class="op">(</span><span class="va">result</span>, null_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># Wald test that the rate is 2</span></span>
+<span><span class="fu"><a href="reference/wald_test.html">wald_test</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">estimate</span>, se <span class="op">=</span> <span class="va">result</span><span class="op">$</span><span class="va">se</span>, null_value <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">

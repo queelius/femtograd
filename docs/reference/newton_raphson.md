@@ -73,7 +73,10 @@ A list containing:
 
 - converged:
 
-  TRUE if step size \< tol
+  TRUE if step size \< tol and the Hessian has the right sign for the
+  direction asked for. FALSE if the search ended at a minimum or a
+  saddle point when maximizing, or at a maximum or a saddle point when
+  minimizing
 
 ## Details
 

@@ -11,7 +11,9 @@
 <url><loc>https://queelius.github.io/femtograd/articles/survival-analysis.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/authors.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/index.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/news/index.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/abs.value.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/reference/accumulate_grad.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/anova.femtofit.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/as_matrix.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/backward.default.html</loc></url>
@@ -112,6 +114,7 @@
 <url><loc>https://queelius.github.io/femtograd/reference/probability.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/profile_likelihood.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/profile_loglik.html</loc></url>
+<url><loc>https://queelius.github.io/femtograd/reference/profile_reoptimize.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/pval.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/relu.html</loc></url>
 <url><loc>https://queelius.github.io/femtograd/reference/repr.html</loc></url>

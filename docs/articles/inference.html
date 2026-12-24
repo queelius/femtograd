@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">femtograd</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,7 @@
     <li><a class="dropdown-item" href="../articles/survival-analysis.html">Survival Analysis from Scratch</a></li>
   </ul>
 </li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -277,24 +278,19 @@ the normality assumption. They are based on the likelihood ratio:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Profile likelihood for log_shape</span></span>
 <span><span class="va">prof</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/profile_loglik.html">profile_loglik</a></span><span class="op">(</span><span class="va">gamma_fit</span>, parm <span class="op">=</span> <span class="st">"log_shape"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning in profile_loglik(gamma_fit, parm = "log_shape"): Full profile</span></span>
-<span><span class="co">#&gt; likelihood requires storing the original objective. Using quadratic</span></span>
-<span><span class="co">#&gt; approximation based on Hessian.</span></span>
 <span><span class="va">prof</span></span>
 <span><span class="co">#&gt; Profile Likelihood</span></span>
 <span><span class="co">#&gt; ------------------</span></span>
 <span><span class="co">#&gt; Parameter: log_shape </span></span>
 <span><span class="co">#&gt; MLE: 1.079 </span></span>
 <span><span class="co">#&gt; Max log-likelihood: -379.5 </span></span>
-<span><span class="co">#&gt; Grid: 20 points from 0.7504 to 1.408 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Note: Using quadratic approximation based on Hessian</span></span>
+<span><span class="co">#&gt; Grid: 20 points from 0.7504 to 1.408</span></span>
 <span></span>
 <span><span class="co"># Profile-based confidence intervals</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="../reference/confint_profile.html">confint_profile</a></span><span class="op">(</span><span class="va">gamma_fit</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 2.5%      97.5%</span></span>
-<span><span class="co">#&gt; log_shape  0.9937349  1.1644299</span></span>
-<span><span class="co">#&gt; log_rate  -0.7879556 -0.6018435</span></span></code></pre></div>
+<span><span class="co">#&gt; log_shape  0.8574688  1.2862261</span></span>
+<span><span class="co">#&gt; log_rate  -0.9391968 -0.4709454</span></span></code></pre></div>
 <p>Profile CIs are generally preferred over Wald CIs for small samples
 or when the likelihood surface is asymmetric.</p>
 </div>

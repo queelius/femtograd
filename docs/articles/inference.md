@@ -218,24 +218,19 @@ $$\{\ \theta_{j}:2\left\lbrack \ell\left( \widehat{\theta} \right) - \ell_{P}\le
 ``` r
 # Profile likelihood for log_shape
 prof <- profile_loglik(gamma_fit, parm = "log_shape")
-#> Warning in profile_loglik(gamma_fit, parm = "log_shape"): Full profile
-#> likelihood requires storing the original objective. Using quadratic
-#> approximation based on Hessian.
 prof
 #> Profile Likelihood
 #> ------------------
 #> Parameter: log_shape 
 #> MLE: 1.079 
 #> Max log-likelihood: -379.5 
-#> Grid: 20 points from 0.7504 to 1.408 
-#> 
-#> Note: Using quadratic approximation based on Hessian
+#> Grid: 20 points from 0.7504 to 1.408
 
 # Profile-based confidence intervals
 suppressWarnings(confint_profile(gamma_fit))
 #>                 2.5%      97.5%
-#> log_shape  0.9937349  1.1644299
-#> log_rate  -0.7879556 -0.6018435
+#> log_shape  0.8574688  1.2862261
+#> log_rate  -0.9391968 -0.4709454
 ```
 
 Profile CIs are generally preferred over Wald CIs for small samples or

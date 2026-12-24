@@ -231,12 +231,12 @@ exp_fit <- fit(
   function(rate) loglik_exponential(rate, waiting_times),
   params = c(rate = 1)
 )
-#> Warning in log(x$data): NaNs produced
-#> Warning in log(x$data): NaNs produced
-#> Warning in log(x$data): NaNs produced
-#> Warning in log(x$data): NaNs produced
-#> Warning in log(x$data): NaNs produced
-#> Warning in log(x$data): NaNs produced
+#> Warning in as_matrix(data): NaNs produced
+#> Warning in as_matrix(data): NaNs produced
+#> Warning in as_matrix(data): NaNs produced
+#> Warning in as_matrix(data): NaNs produced
+#> Warning in as_matrix(data): NaNs produced
+#> Warning in as_matrix(data): NaNs produced
 
 # True rate was 0.5, MLE should be close to 1/mean
 coef(exp_fit)
