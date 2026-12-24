@@ -16,7 +16,8 @@ knitr::opts_chunk$set(
 > reverse-mode automatic differentiation works in readable R code. The
 > statistics layer has known faults. `newton_raphson()` and `find_mle()` can
 > stop at a minimum when asked to maximize. They then report
-> `converged = FALSE`, so check it. `fit()` with its default method can stop with
+> `converged = FALSE`, so check it. `newton_raphson()` stops with an error when
+> the data cannot identify every parameter. `fit()` with its default method can stop with
 > an R error from ordinary starting values. `loglik_weibull()` and
 > `loglik_logistic()` overflow the stack at about 1,000 observations. Use
 > [nabla](https://CRAN.R-project.org/package=nabla) for exact derivatives of
