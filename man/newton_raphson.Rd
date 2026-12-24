@@ -36,7 +36,10 @@ A list containing:
 \item{gradient}{Gradient at optimum}
 \item{hessian}{Hessian at optimum}
 \item{iterations}{Number of iterations performed}
-\item{converged}{TRUE if step size < tol}
+\item{converged}{TRUE if step size < tol and the Hessian has the right sign
+for the direction asked for. FALSE if the search ended at a minimum or a
+saddle point when maximizing, or at a maximum or a saddle point when
+minimizing}
 }
 \description{
 Finds the optimum using Newton-Raphson method with exact Hessian.

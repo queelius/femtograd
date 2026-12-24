@@ -5,10 +5,10 @@ Automatic differentiation for statistical computing in R.
 > **This is a teaching project. Do not use it for real inference.** It shows how
 > reverse-mode automatic differentiation works in readable R code. The
 > statistics layer has known faults. `newton_raphson()` and `find_mle()` can
-> stop at a minimum when asked to maximize and still report `converged = TRUE`.
-> `fit()` with its default method can stop with an R error from ordinary
-> starting values. `loglik_weibull()` and `loglik_logistic()` overflow the stack
-> at about 1,000 observations. Use
+> stop at a minimum when asked to maximize. They then report
+> `converged = FALSE`, so check it. `fit()` with its default method can stop with
+> an R error from ordinary starting values. `loglik_weibull()` and
+> `loglik_logistic()` overflow the stack at about 1,000 observations. Use
 > [nabla](https://CRAN.R-project.org/package=nabla) for exact derivatives of
 > small models, and [RTMB](https://CRAN.R-project.org/package=RTMB) for larger
 > models or speed.
@@ -28,7 +28,8 @@ Automatic differentiation for statistical computing in R.
 
 ```r
 # Install from r-universe (recommended)
-install.packages("femtograd", repos = "https://queelius.r-universe.dev")
+install.packages("femtograd", repos = c("https://queelius.r-universe.dev",
+                                        "https://cloud.r-project.org"))
 
 # Or install from GitHub
 devtools::install_github("queelius/femtograd")
@@ -127,9 +128,9 @@ result <- find_mle(loglik, params, method = "newton")
 
 ### Statistical Inference
 
-```r
-result <- find_mle(loglik, params)
+These lines use `result` from the Quick Start:
 
+```r
 # Standard errors from Fisher information
 result$se
 
@@ -139,8 +140,8 @@ result$vcov
 # Confidence intervals
 confint_mle(result, level = 0.95)
 
-# Wald test
-wald_test(result, null_values = c(0, 1))
+# Wald test that the rate is 2
+wald_test(result$estimate, se = result$se, null_value = 2)
 ```
 
 ## Example: Normal MLE
