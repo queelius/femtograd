@@ -1,3 +1,19 @@
+# femtograd 0.3.2
+
+- `log(x, base)` ignored `base` for `value` objects and returned the natural
+  logarithm and its gradient. The Hessian was already correct, so the two
+  disagreed. Recompute any value, gradient or fit that used a base other than
+  `exp(1)`.
+- `newton_raphson()` now reports `converged = FALSE` when it stops at a minimum
+  or a saddle point while maximizing, or at a maximum or a saddle point while
+  minimizing. It used to report success. This also applies to `find_mle()`,
+  `fisher_scoring()` and `fit(method = "newton")`. The estimate it returns has not
+  changed.
+- The Wald test example in the README failed with an error. It now runs. The
+  install command there now also names CRAN, which it needs to find R6.
+- The README now says that this is a teaching project, lists the known faults
+  in its statistics layer, and points to nabla and RTMB for real work.
+
 # femtograd 0.3.1
 
 Correctness pass driven by a code review of the v0.3.0 release. No breaking

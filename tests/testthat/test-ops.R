@@ -135,6 +135,14 @@ test_that("absolute value works", {
   expect_equal(grad(x), 1)  # d/dx abs(x) = sign(x) = 1 for x > 0
 })
 
+test_that("log(x, base) uses the base in value, gradient and Hessian", {
+  f <- function(p) log(p[[1]], 10)
+  at <- list(val(100))
+  expect_equal(get_data(f(at)), 2)
+  expect_equal(as.numeric(unlist(gradient(f, at))), 1 / (100 * log(10)))
+  expect_equal(as.numeric(hessian(f, at)), -1 / (100^2 * log(10)))
+})
+
 test_that("transcendental functions work", {
   x <- val(2)
 

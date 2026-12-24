@@ -128,6 +128,19 @@ gradient_descent <- function(objective_fn, params, lr = 0.01, max_iter = 1000,
 }
 
 
+# Does a stationary point with Hessian H curve the right way in every direction:
+# down for a maximum (sign = 1), up for a minimum (sign = -1)? Scaling H to a
+# unit diagonal keeps the signs of its eigenvalues, and stops a parameter in
+# small units from hiding the others. Flat directions are allowed.
+curvature_matches <- function(H, sign) {
+  d <- sqrt(abs(diag(H)))
+  d[d == 0] <- 1
+  scaled <- H / outer(d, d)
+  eigenvalues <- eigen(scaled, symmetric = TRUE, only.values = TRUE)$values
+  all(sign * eigenvalues <= 1e-10)
+}
+
+
 #' Newton-Raphson optimizer
 #'
 #' Finds the optimum using Newton-Raphson method with exact Hessian.
@@ -147,7 +160,10 @@ gradient_descent <- function(objective_fn, params, lr = 0.01, max_iter = 1000,
 #'   \item{gradient}{Gradient at optimum}
 #'   \item{hessian}{Hessian at optimum}
 #'   \item{iterations}{Number of iterations performed}
-#'   \item{converged}{TRUE if step size < tol}
+#'   \item{converged}{TRUE if step size < tol and the Hessian has the right sign
+#'     for the direction asked for. FALSE if the search ended at a minimum or a
+#'     saddle point when maximizing, or at a maximum or a saddle point when
+#'     minimizing}
 #'
 #' @details
 #' Newton-Raphson update: θ_{n+1} = θ_n - H⁻¹ g
@@ -206,7 +222,8 @@ newton_raphson <- function(objective_fn, params, max_iter = 100, tol = 1e-8,
     # Check convergence
     step_norm <- sqrt(sum(step^2))
     if (step_norm < tol) {
-      converged <- TRUE
+      # Newton steps lead to any stationary point, not only the kind asked for
+      converged <- curvature_matches(H, sign)
       break
     }
 
@@ -285,7 +302,9 @@ fisher_scoring <- function(loglik_fn, params, max_iter = 100, tol = 1e-8,
 #'   \item{vcov}{Variance-covariance matrix}
 #'   \item{loglik}{Log-likelihood at MLE}
 #'   \item{hessian}{Hessian at MLE}
-#'   \item{converged}{Convergence indicator}
+#'   \item{converged}{Convergence indicator from the optimizer. With
+#'     `method = "newton"` it is FALSE if the search ended at a minimum or a
+#'     saddle point}
 #'
 #' @examples
 #' \dontrun{

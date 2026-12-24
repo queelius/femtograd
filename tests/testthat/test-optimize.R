@@ -51,6 +51,20 @@ test_that("newton_raphson converges faster than gradient ascent", {
   expect_lt(result$iterations, 5)  # Should converge very fast
 })
 
+test_that("newton_raphson reports failure at the wrong kind of stationary point", {
+  # From -1, Newton steps on sin(x) lead to the minimum at -pi/2
+  sine <- function(p) sin(p[[1]])
+  expect_false(newton_raphson(sine, list(val(-1)))$converged)
+  expect_true(newton_raphson(sine, list(val(-1)), maximize = FALSE)$converged)
+  expect_false(newton_raphson(sine, list(val(1)), maximize = FALSE)$converged)
+  # The standard error there is NaN, with a warning
+  expect_false(suppressWarnings(find_mle(sine, list(val(-1))))$converged)
+
+  # A saddle point, with parameters in very different units
+  saddle <- function(p) p[[2]]^2 - (1e6 * p[[1]])^2
+  expect_false(newton_raphson(saddle, list(val(1e-6), val(1)))$converged)
+})
+
 test_that("newton_raphson finds MLE for normal distribution", {
   set.seed(42)
   true_mu <- 5

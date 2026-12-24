@@ -22,7 +22,9 @@ A list containing:
 \item{vcov}{Variance-covariance matrix}
 \item{loglik}{Log-likelihood at MLE}
 \item{hessian}{Hessian at MLE}
-\item{converged}{Convergence indicator}
+\item{converged}{Convergence indicator from the optimizer. With
+\code{method = "newton"} it is FALSE if the search ended at a minimum or a
+saddle point}
 }
 \description{
 Convenience function that finds the MLE and computes standard errors

@@ -2,18 +2,18 @@
 % Please edit documentation in R/ops.R
 \name{log.value}
 \alias{log.value}
-\title{Natural logarithm for value objects}
+\title{Logarithm for value objects}
 \usage{
-\method{log}{value}(x, ...)
+\method{log}{value}(x, base = exp(1))
 }
 \arguments{
 \item{x}{A value object}
 
-\item{...}{Additional arguments (ignored).}
+\item{base}{A positive number, the base of the logarithm.}
 }
 \value{
-A new value object representing log(x)
+A new value object representing log(x, base)
 }
 \description{
-Element-wise natural logarithm.
+Element-wise logarithm, natural by default.
 }
